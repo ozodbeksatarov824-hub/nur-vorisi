@@ -156,6 +156,9 @@
         eyes: lvl >= 5 ? '#ffe08a' : '#1a1a1a', eyeGlow: lvl >= 5 ? 0.8 : 0, weapon: 'sword', blade: '#eef4ff',
         bladeGlow: lvl >= 3 ? '#ffd36b' : null, trail: lvl >= 7 ? '#ffb43a' : '#9fd8ff', emblem: '#fff3c0',
         glow: `rgba(255,215,120,${Math.min(0.4, 0.06 + lvl * 0.03)})`,
+        // Otaning qudrati: oltin aura alangasi, daraja oshgani sari kuchayadi; 5-darajadan chaqmoq ham chaqnaydi
+        power: { color: lvl >= 7 ? '#ffb43a' : '#ffd36b', level: Math.min(1, 0.3 + lvl * 0.1), bolts: lvl >= 5 },
+        trimC: '#fff3c0',
       };
       for (const gh of this.ghosts) QM.drawFigure(ctx, Object.assign({}, look, { x: gh.x, y: gh.y, s, face: gh.face, pose: 'run', alpha: gh.life * 1.6, flash: true, noShadow: true, glow: null }));
       const pose = this.dashT > 0 ? 'run' : !this.onGround ? 'jump' : Math.abs(this.vx) > 30 ? 'run' : 'idle';

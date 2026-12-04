@@ -11,6 +11,15 @@
     korshapalak: { name: 'Qon ko‘rshapalagi', w: 30, h: 22, hp: 20, dmg: 8, speed: 150, xp: 10, gold: [1, 4], ai: 'flyer' },
     kamonchi: { name: 'Suyak kamonchi', w: 22, h: 48, hp: 28, dmg: 9, speed: 60, xp: 16, gold: [3, 6], ai: 'archer', s: 0.8 },
     zirhli: { name: 'Zirhli qo‘riqchi', w: 32, h: 62, hp: 95, dmg: 18, speed: 55, xp: 34, gold: [6, 12], ai: 'walker', range: 56, cool: 1.6, heavy: true, s: 1.05 },
+    // ---- Zulmat qo'shini ----
+    zqilich: { name: 'Zulmat qilichbozi', w: 24, h: 50, hp: 42, dmg: 11, speed: 95, xp: 15, gold: [3, 6], ai: 'walker', range: 46, cool: 1.0, s: 0.84 },
+    zqilichE: { name: 'Elita zulmat qilichbozi', w: 28, h: 58, hp: 115, dmg: 16, speed: 108, xp: 42, gold: [8, 14], ai: 'walker', range: 52, cool: 0.9, s: 0.96, elite: true, combo: 2 },
+    znayza: { name: 'Zulmat nayzachisi', w: 24, h: 50, hp: 40, dmg: 12, speed: 80, xp: 16, gold: [3, 6], ai: 'walker', range: 74, cool: 1.3, s: 0.84, thrust: true },
+    znayzaE: { name: 'Elita zulmat nayzachisi', w: 28, h: 58, hp: 105, dmg: 18, speed: 92, xp: 42, gold: [8, 14], ai: 'walker', range: 84, cool: 1.1, s: 0.96, elite: true, thrust: true, lunge: true },
+    zkamon: { name: 'Zulmat kamonchisi', w: 22, h: 50, hp: 30, dmg: 10, speed: 65, xp: 17, gold: [3, 7], ai: 'archer', s: 0.84 },
+    zkamonE: { name: 'Elita zulmat kamonchisi', w: 26, h: 56, hp: 80, dmg: 13, speed: 75, xp: 40, gold: [8, 13], ai: 'archer', s: 0.94, elite: true, volley: 3 },
+    zsehr: { name: 'Zulmat sehrgari', w: 24, h: 52, hp: 48, dmg: 14, speed: 60, xp: 26, gold: [5, 9], ai: 'caster', s: 0.86 },
+    zkatapulta: { name: 'Zulmat katapultasi', w: 64, h: 44, hp: 170, dmg: 22, speed: 0, xp: 48, gold: [10, 18], ai: 'siege', heavy: true },
   };
   QM.ENEMY_TYPES = TYPES;
 
@@ -54,6 +63,8 @@
 
       const d = this.d;
       if (d.ai === 'flyer') return this.updateFlyer(dt, g, dx, p);
+      if (d.ai === 'siege') return this.updateSiege(dt, g, dx, p);
+      this.blink = (this.blink || 0) - dt;
 
       const edgeOk = QM.groundAt(g.lv, this.cx + this.face * (this.w / 2 + 6), this.y + this.h + 2);
       switch (this.state) {
@@ -66,12 +77,15 @@
           break;
         case 'chase':
           this.face = Math.sign(dx) || 1;
-          if (d.ai === 'archer') {
-            // Kamonchi masofa saqlaydi
-            this.vx = adx < 190 ? -this.face * d.speed : adx > 360 ? this.face * d.speed : 0;
+          if (d.ai === 'archer' || d.ai === 'caster') {
+            // Kamonchi va sehrgar masofa saqlaydi
+            const near = d.ai === 'caster' ? 240 : 190, far = d.ai === 'caster' ? 420 : 360;
+            this.vx = adx < near ? -this.face * d.speed : adx > far ? this.face * d.speed : 0;
             const backOk = QM.groundAt(g.lv, this.cx + Math.sign(this.vx) * (this.w / 2 + 6), this.y + this.h + 2);
             if (!backOk) this.vx = 0;
-            if (this.cool <= 0 && adx < 560) { this.state = 'windup'; this.timer = 0.55; this.vx = 0; }
+            // Sehrgar juda yaqinlashganda orqaga sakrab ko'chadi
+            if (d.ai === 'caster' && adx < 120 && this.blink <= 0) this.teleport(g, -this.face * 230);
+            if (this.cool <= 0 && adx < 560) { this.state = 'windup'; this.timer = d.ai === 'caster' ? 0.75 : 0.55; this.vx = 0; }
           } else {
             this.vx = adx > d.range - 8 ? this.face * d.speed : 0;
             if (!edgeOk) this.vx = 0;
@@ -82,18 +96,28 @@
         case 'windup':
           this.vx = 0; this.timer -= dt; this.face = Math.sign(dx) || this.face;
           if (this.timer <= 0) {
-            if (d.ai === 'archer') { this.shoot(g, p); this.state = 'chase'; this.cool = 2.0; }
-            else { this.state = 'strike'; this.timer = 0.22; this.vx = this.face * 160; g.enemyMelee(this, d.range + 8); }
+            if (d.ai === 'archer') { this.shoot(g, p); this.state = 'chase'; this.cool = d.volley ? 2.4 : 2.0; }
+            else if (d.ai === 'caster') { this.cast(g, p); this.state = 'chase'; this.cool = 2.6; }
+            else {
+              this.state = 'strike'; this.timer = 0.22; this.vx = this.face * (d.lunge ? 430 : 160);
+              g.enemyMelee(this, d.range + (d.lunge ? 26 : 8));
+            }
           }
           break;
         case 'strike':
           this.timer -= dt; this.vx *= 0.85;
-          if (this.timer <= 0) { this.state = 'chase'; this.cool = d.cool; }
+          if (this.timer <= 0) {
+            // Elita qilichboz ketma-ket ikki marta uradi
+            this.hits = (this.hits || 0) + 1;
+            if (d.combo && this.hits < d.combo) { this.state = 'windup'; this.timer = 0.16; }
+            else { this.hits = 0; this.state = 'chase'; this.cool = d.cool; }
+          }
           break;
       }
       QM.moveBody(this, dt, g.lv);
       if (this.y > 700) this.dead = true;
-      this.atk = this.state === 'windup' && d.ai !== 'archer' ? 0.02 : this.state === 'strike' ? 0.1 + (1 - this.timer / 0.22) * 0.9 : 0;
+      const ranged = d.ai === 'archer' || d.ai === 'caster';
+      this.atk = this.state === 'windup' && !ranged ? 0.02 : this.state === 'strike' ? 0.1 + (1 - this.timer / 0.22) * 0.9 : 0;
       // Teginish zarari
       if (QM.overlap(this, p) && this.state !== 'patrol') p.hurt(Math.round(this.dmg * 0.5), Math.sign(dx) || 1, g);
     }
@@ -122,18 +146,57 @@
 
     shoot(g, p) {
       const sx = this.cx + this.face * 14, sy = this.y + 16, dx = p.cx - sx, dy = p.cy - sy;
-      const sp = 430, tt = Math.max(0.3, Math.abs(dx) / sp), grav = 320;
-      g.addProj({ x: sx, y: sy, vx: Math.sign(dx) * sp, vy: (dy - 0.5 * grav * tt * tt) / tt, grav, r: 5, dmg: this.dmg, from: 'enemy', kind: 'arrow', color: this.tint.eye, life: 3 });
+      const sp = 430, tt = Math.max(0.3, Math.abs(dx) / sp), grav = 320, n = this.d.volley || 1;
+      for (let i = 0; i < n; i++) {
+        const k = i - (n - 1) / 2; // elita kamonchi yelpig'ich shaklida 3 ta o'q otadi
+        g.addProj({ x: sx, y: sy, vx: Math.sign(dx) * sp * (1 + k * 0.08), vy: (dy - 0.5 * grav * tt * tt) / tt + k * 70, grav, r: 5, dmg: this.dmg, from: 'enemy', kind: 'arrow', color: this.d.elite ? '#ff3a4a' : this.tint.eye, life: 3 });
+      }
       A.play('shoot');
+    }
+
+    /** Sehrgar: nishonga intiluvchi zulmat shari */
+    cast(g, p) {
+      const sx = this.cx + this.face * 18, sy = this.y + 8, a = Math.atan2(p.cy - sy, p.cx - sx);
+      g.addProj({ x: sx, y: sy, vx: Math.cos(a) * 230, vy: Math.sin(a) * 230, r: 9, dmg: this.dmg, from: 'enemy', kind: 'orb', color: '#b45cff', life: 4, home: 1.6 });
+      g.parts.burst(sx, sy, 14, { color: ['#b45cff', '#2a0a3a'], glow: 1, min: 40, max: 160, life: 0.4, size: 3 });
+      A.play('magic');
+    }
+
+    /** Sehrgarning qisqa teleporti (faqat yer bor joyga) */
+    teleport(g, off) {
+      const nx = QM.clamp(this.x + off, g.lv.minX + 10, g.lv.maxX - this.w - 10);
+      if (!QM.groundAt(g.lv, nx + this.w / 2, this.y + this.h + 2)) { this.blink = 1; return; }
+      g.parts.burst(this.cx, this.cy, 22, { color: ['#b45cff', '#000000'], glow: 1, min: 40, max: 200, life: 0.5 });
+      this.x = nx; this.blink = 4;
+      g.parts.burst(this.cx, this.cy, 22, { color: ['#b45cff', '#000000'], glow: 1, min: 40, max: 200, life: 0.5 });
+      A.play('dash');
+    }
+
+    /** Katapulta: joyidan qimirlamaydi, o'yinchiga tosh otadi */
+    updateSiege(dt, g, dx, p) {
+      this.face = Math.sign(dx) || -1; this.vx = 0; this.fired = (this.fired || 9) + dt;
+      QM.moveBody(this, dt, g.lv);
+      const adx = Math.abs(dx);
+      if (this.state === 'windup') {
+        this.timer -= dt;
+        if (this.timer <= 0) {
+          const sx = this.cx + this.face * 12, sy = this.y - 8, T = 1.15, grav = 620;
+          const tx = p.cx + p.vx * 0.35, ty = QM.GY - 12;
+          g.addProj({ x: sx, y: sy, vx: (tx - sx) / T, vy: (ty - sy - 0.5 * grav * T * T) / T, grav, r: 9, dmg: this.dmg, from: 'enemy', kind: 'rock', color: '#ff7a3a', life: 3, tx });
+          A.play('impact'); g.shake = Math.max(g.shake, 3);
+          this.state = 'chase'; this.cool = 3.2; this.fired = 0;
+        }
+      } else if (this.cool <= 0 && adx < 720 && adx > 90) { this.state = 'windup'; this.timer = 0.9; }
+      this.arm = this.state === 'windup' ? -0.6 - (1 - this.timer / 0.9) * 0.45 : this.fired < 0.3 ? 0.9 : -0.6;
     }
 
     /** Zarba olish. kx — itarib yuborish tezligi */
     hurt(dmg, kx, g) {
       if (this.dead) return;
       this.hp -= dmg; this.flash = 0.12;
-      const heavy = this.d.heavy;
-      this.vx = kx * (heavy ? 0.35 : 1);
-      if (this.d.ai !== 'flyer') this.vy = heavy ? -60 : -220; else this.vy = -60;
+      const heavy = this.d.heavy || this.d.elite;
+      this.vx = this.d.ai === 'siege' ? 0 : kx * (this.d.heavy ? 0.35 : this.d.elite ? 0.6 : 1);
+      if (this.d.ai === 'siege') this.vy = 0; else if (this.d.ai !== 'flyer') this.vy = heavy ? -60 : -220; else this.vy = -60;
       this.stun = heavy ? 0.12 : 0.32;
       if (!heavy && this.state === 'windup') this.state = 'chase';
       if (this.state === 'patrol' || this.state === 'hover') this.state = this.d.ai === 'flyer' ? 'return' : 'chase';
@@ -152,6 +215,22 @@
         QM.drawFigure(ctx, Object.assign(base, { body: '#c8bea6', armor: '#6a5a44', legs: '#b8ae96', skin: '#ddd4c0', helm: 'helm', helmC: '#5a4a3a', weapon: 'bow', armAng: -Math.PI / 2, draw: this.state === 'windup' }));
       } else if (this.type === 'zirhli') {
         QM.drawFigure(ctx, Object.assign(base, { body: '#2a2a34', armor: '#6a6a78', legs: '#1a1a20', helm: 'horns', helmC: '#3a3a44', hornC: '#9a9aa8', cape: this.tint.cape, weapon: 'spear', blade: '#c0c8d0', trail: '#ff6a3a' }));
+      } else if (this.type === 'zkatapulta') {
+        this.drawSiege(ctx, g);
+      } else if (ZLOOK[this.type]) {
+        const L = ZLOOK[this.type], d = this.d;
+        if (d.elite) QM.glow(ctx, this.cx, this.cy, 46, 'rgba(255,40,60,0.35)');
+        const extra = { cape: L.cape || this.tint.cape, eyeGlow: d.elite ? 0.8 : 0.45 };
+        if (d.elite) extra.power = { color: '#ff3a4a', level: 0.45, bolts: this.state === 'windup' };
+        else if (d.ai === 'caster') extra.power = { color: '#b45cff', level: this.state === 'windup' ? 0.8 : 0.3, bolts: this.state === 'windup' };
+        if (d.thrust) { // nayza oldinga sanchiladi
+          const k = this.state === 'strike' ? 1 - this.timer / 0.22 : 0;
+          extra.attack = 0; extra.thrust = this.state === 'windup' ? -0.6 : this.state === 'strike' ? Math.sin(k * Math.PI) : 0;
+        }
+        if (d.ai === 'archer') { extra.armAng = -Math.PI / 2; extra.draw = this.state === 'windup'; }
+        if (d.ai === 'caster') { extra.armAng = this.state === 'windup' ? -2.5 : -0.5; extra.orbPow = this.state === 'windup' ? 1.6 + Math.sin(this.t * 30) * 0.3 : 1; }
+        QM.drawFigure(ctx, Object.assign(base, L, extra));
+        if (d.ai === 'caster' && this.state === 'windup') QM.glow(ctx, this.cx + this.face * 18, this.y + 4, 30, 'rgba(180,92,255,0.8)');
       }
       // Hujumga tayyorlanish belgisi
       if (this.state === 'windup') { ctx.fillStyle = '#ff4a4a'; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('!', this.cx, this.y - 14); }
@@ -164,6 +243,36 @@
     }
   }
   QM.Enemy = Enemy;
+
+  /* Zulmat askarlarining tashqi ko'rinishi: oqish-kulrang teri, qora po'lat,
+     elitalarda qon-qizil zirh va qizil nur */
+  const ZSKIN = '#b9a89c';
+  const ZLOOK = {
+    zqilich: { body: '#2a1a2e', armor: '#4a4250', legs: '#140c16', boots: '#0c070e', skin: ZSKIN, helm: 'helm', helmC: '#2e2834', weapon: 'sword', blade: '#9a8aaa', guard: '#5a4a60', trail: '#a04aff', eyes: '#ff3a4a' },
+    zqilichE: { body: '#2a0f16', armor: '#7a1a26', legs: '#14080c', boots: '#0c0508', skin: ZSKIN, helm: 'horns', helmC: '#1a0a10', hornC: '#d8c8b8', cape: '#4a0812', weapon: 'sword', blade: '#c8b8c8', bladeGlow: '#ff3a4a', guard: '#d4a83a', trail: '#ff3a4a', emblem: '#ff3a4a', eyes: '#ff3a4a' },
+    znayza: { body: '#22182a', armor: '#3e3846', legs: '#120c16', boots: '#0c070e', skin: ZSKIN, helm: 'helm', helmC: '#2a2430', plume: '#5a0f1f', weapon: 'spear', blade: '#a8a0b0', trail: '#c05aff', eyes: '#ff3a4a' },
+    znayzaE: { body: '#2a0f16', armor: '#6a1420', legs: '#14080c', boots: '#0c0508', skin: ZSKIN, helm: 'helm', helmC: '#1a0a10', plume: '#ff3a4a', cape: '#4a0812', weapon: 'spear', blade: '#e0d0d8', trail: '#ff3a4a', emblem: '#ff3a4a', eyes: '#ff3a4a' },
+    zkamon: { body: '#2a1e1a', legs: '#16100e', boots: '#0c0806', skin: ZSKIN, helm: 'hood', hoodC: '#1c1218', weapon: 'bow', bowC: '#3a2418', eyes: '#ff3a4a' },
+    zkamonE: { body: '#2a0f16', armor: '#5a1420', legs: '#14080c', boots: '#0c0508', skin: ZSKIN, helm: 'hood', hoodC: '#3a0812', cape: '#3a0812', weapon: 'bow', bowC: '#1a0a0a', emblem: '#ff3a4a', eyes: '#ff3a4a' },
+    zsehr: { body: '#1a0f24', robe: '#160c20', trim: '#7a3aa0', legs: '#0c0810', skin: '#a89ab0', helm: 'hood', hoodC: '#120a1a', cape: '#24102e', weapon: 'staff', orb: '#b45cff', emblem: '#b45cff', eyes: '#c77dff' },
+  };
+
+  /** Zulmat katapultasi va uni boshqaruvchi askar */
+  Enemy.prototype.drawSiege = function (ctx) {
+    const f = this.face, bx = this.cx, by = this.y + this.h, fl = this.flash > 0;
+    QM.drawFigure(ctx, { x: bx - f * 40, y: by, s: 0.8, face: f, t: this.t, pose: 'idle', body: '#22182a', legs: '#120c16', skin: ZSKIN, helm: 'hood', hoodC: '#1c1218',
+      armAng: this.state === 'windup' ? -1.6 : -0.9, eyes: '#ff3a4a', eyeGlow: 0.4, flash: fl, weapon: null });
+    ctx.save(); ctx.translate(bx, by); ctx.scale(f, 1);
+    if (fl) ctx.filter = 'brightness(3)';
+    QM.drawCatapult(ctx, 0, 0, 0.95, this.arm == null ? -0.6 : this.arm);
+    ctx.filter = 'none';
+    // Zulmat ko'zi belgisi va temir qoplamalar
+    ctx.fillStyle = '#2a2430'; ctx.fillRect(-30, -15, 6, 7); ctx.fillRect(24, -15, 6, 7);
+    ctx.fillStyle = '#ff3a4a'; ctx.beginPath(); ctx.ellipse(0, -12, 4, 2, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(0, -12, 0.9, 1.8, 0, 0, TAU); ctx.fill();
+    ctx.restore();
+    QM.glow(ctx, bx, by - 12, 14, 'rgba(255,40,60,0.6)');
+  };
 
   function drawBat(ctx, x, y, t, face, fl, eye) {
     const f = Math.sin(t * 18);
@@ -300,7 +409,7 @@
           this.vx = 0; this.timer -= dt;
           if (this.timer <= 0) {
             [ar + 70, ar + 860].forEach(x => {
-              const e = new QM.Enemy('soya', x, null, this.lv.idx); e.active = true; e.state = 'chase'; g.enemies.push(e);
+              const e = new QM.Enemy(this.kind === 'lord' ? 'zqilich' : 'soya', x, null, this.lv.idx); e.active = true; e.state = 'chase'; g.enemies.push(e);
               g.parts.burst(x + 12, QM.GY - 30, 30, { color: ['#c25cff', '#000000'], glow: 1, min: 40, max: 200, life: 0.7 });
             });
             A.play('portal'); this.state = 'recover'; this.timer = 0.9;
@@ -363,6 +472,7 @@
       QM.drawFigure(ctx, Object.assign({}, d.look, {
         x: this.cx, y: this.y + this.h, s: d.s, face: this.face, t: this.t, pose, attack: this.atk,
         flash: this.flash > 0, alpha: this.alpha, eyeGlow: this.phase === 2 ? 3 : 1.5,
+        power: { color: d.proj, level: this.phase === 2 ? 1 : 0.6 },
         armAng: this.state === 'rain_w' || this.state === 'summon_w' ? -3 : undefined,
       }));
     }

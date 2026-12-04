@@ -12,7 +12,6 @@ body { display: flex; align-items: center; justify-content: center; }
   background: rgba(10, 8, 18, 0.6); color: #f3e6c4; border: 1px solid rgba(255, 211, 107, 0.5);
   border-radius: calc(var(--u) * 8); font-size: calc(var(--u) * 15); padding: calc(var(--u) * 8) calc(var(--u) * 14); cursor: pointer; }
 .hud-btn:hover { background: rgba(60, 40, 10, 0.8); }
-#skipBtn { top: auto; bottom: calc(var(--u) * 72); }
 #pauseBtn { right: calc(var(--u) * 10); top: calc(var(--u) * 50); padding: calc(var(--u) * 6) calc(var(--u) * 12); }
 
 /* ---------- Menyular ---------- */
@@ -71,3 +70,6 @@ h2.red { color: #ff6a6a; text-shadow: 0 0 calc(var(--u) * 12) rgba(255, 60, 60, 
 #rotate { position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; text-align: center;
   background: #05030c; font-size: 22px; line-height: 1.6; color: #ffd36b; }
 #rotate.show { display: flex; }
+
+/* Kirish animatsiyasi oynasi */
+#introFrame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; z-index: 50; background: #000; }

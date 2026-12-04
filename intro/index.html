@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nur vorisi</title>
+<link href="fonts/fonts.css" rel="stylesheet">
+<style>
+/* VOICE: kino treyleri, og'ir va jiddiy
+   IDEA: fantastik film boshidagi prolog
+   PICTURE: foydalanuvchining surati, kamera harakati, nur va zulmat effektlari
+   COLOUR and TYPE: oltin va binafsha, qora kino chiziqlari; Cinzel + Cormorant
+   LAYOUT: butun ekran, 16:9 kadr markazda */
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#000;overflow:hidden}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000}
+canvas{width:min(100vw,177.78vh);height:min(56.25vw,100vh);display:block}
+.btn{position:fixed;font-family:Cinzel,Georgia,serif;cursor:pointer;z-index:5;color:#f6e7c1;background:transparent;border:1px solid #d9b45a;letter-spacing:.08em;transition:background .3s,opacity .6s}
+.btn:hover{background:#d9b45a22}
+#start{left:50%;top:50%;transform:translate(-50%,-50%);padding:16px 40px;font-size:20px;font-weight:700;min-height:44px}
+#mute{left:18px;bottom:18px;padding:8px 14px;font-size:16px;border-color:#ffffff44;min-height:44px}
+#skip{right:18px;bottom:18px;padding:8px 16px;font-size:13px;border-color:#ffffff44;color:#ffffffaa;min-height:44px}
+.off{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="c" width="1920" height="1080"></canvas></div>
+<button id="start" class="btn">▶ Boshlash</button>
+<button id="skip" class="btn off">O'tkazib yuborish</button>
+<button id="mute" class="btn off" aria-label="Ovozni o'chirish">🔊</button>
+<script>
+{
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const W = 1920, H = 1080, BAR = 110, DUR = 40;
+const startBtn = document.getElementById('start'), skipBtn = document.getElementById('skip'), muteBtn = document.getElementById('mute');
+const IMG = {};
+['battle', 'clash', 'beams', 'handshake', 'betray', 'throw', 'close', 'years'].forEach(n => { const i = new Image(); i.src = (n === 'battle' ? '' : 'scenes/') + n + '.jpg'; IMG[n] = i; });
+
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const seg = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
+const eio = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const eout = t => 1 - Math.pow(1 - t, 3);
+const rnd = (a, b) => a + Math.random() * (b - a);
+const fade = (t, a, b, f = .5) => Math.min(seg(t, a, a + f), 1 - seg(t, b - f, b));
+
+// ---- kamera: rasm markazi (u, v 0..1) va yaqinlashtirish (1 = butun rasm) ----
+let cam = null;
+function shot(name, u, v, zoom) {
+  const im = IMG[name]; if (!im.complete || !im.naturalWidth) return;
+  const iw = im.naturalWidth, ih = im.naturalHeight;
+  let sw = Math.min(iw, ih * 16 / 9) / zoom, sh = sw * 9 / 16;
+  const sx = clamp(u * iw - sw / 2, 0, iw - sw), sy = clamp(v * ih - sh / 2, 0, ih - sh);
+  ctx.drawImage(im, sx, sy, sw, sh, 0, 0, W, H);
+  cam = { sx, sy, k: W / sw, iw, ih };
+}
+// rasmdagi nuqta (u, v) ekranda qayerda
+const P = (u, v) => cam ? [(u * cam.iw - cam.sx) * cam.k, (v * cam.ih - cam.sy) * cam.k] : [W / 2, H / 2];
+function move(name, a, b, t) { const e = eio(t); shot(name, lerp(a[0], b[0], e), lerp(a[1], b[1], e), lerp(a[2], b[2], e)); }
+
+// ---- film donadorligi ----
+const grain = document.createElement('canvas'); grain.width = grain.height = 256;
+{ const g = grain.getContext('2d'), d = g.createImageData(256, 256);
+  for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 20; }
+  g.putImageData(d, 0, 0); }
+
+// ---- zarrachalar ----
+let parts = [];
+function emit(x, y, n, col, spd, life, size, grav = 0, drag = .97) {
+  for (let i = 0; i < n; i++) { const a = rnd(0, 6.283), v = rnd(spd * .2, spd);
+    parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rnd(life * .5, life), max: life, col, size: rnd(size * .4, size), grav, drag }); }
+}
+function embers(n, col = '#ffb347') { for (let i = 0; i < n; i++) parts.push({ x: rnd(0, W), y: H + 10, vx: rnd(-.5, 2), vy: -rnd(1, 3.2), life: rnd(2.5, 4.5), max: 4.5, col, size: rnd(2, 4.5), grav: 0, drag: 1 }); }
+function stepParts(dt) {
+  for (const p of parts) { p.x += p.vx * dt * 60; p.y += p.vy * dt * 60; p.vy += p.grav * dt * 60; p.vx *= p.drag; p.vy *= p.drag; p.life -= dt; }
+  parts = parts.filter(p => p.life > 0);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (const p of parts) { const r = p.size * 3, g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+    g.addColorStop(0, p.col); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalAlpha = clamp(p.life / p.max, 0, 1); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.283); ctx.fill(); }
+  ctx.restore();
+}
+function glow(x, y, r, col, a = 1) {
+  if (a <= 0) return;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = clamp(a, 0, 1);
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill(); ctx.restore();
+}
+function bolt(x1, y1, x2, y2, col, w) {
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 30; ctx.lineJoin = 'round';
+  const pts = [[x1, y1]]; for (let i = 1; i < 12; i++) pts.push([lerp(x1, x2, i / 12) + rnd(-35, 35), lerp(y1, y2, i / 12) + rnd(-35, 35)]); pts.push([x2, y2]);
+  for (const [lw, al] of [[w * 3, .3], [w, 1]]) { ctx.lineWidth = lw; ctx.globalAlpha = al; ctx.beginPath(); pts.forEach(([px, py], i) => i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)); ctx.stroke(); }
+  ctx.restore();
+}
+function tint(col, a, mode = 'source-over') { if (a <= 0) return; ctx.save(); ctx.globalCompositeOperation = mode; ctx.globalAlpha = clamp(a, 0, 1); ctx.fillStyle = col; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+
+// ---- matn ----
+function text(str, a, x, y, size, col, font, weight = 500, align = 'center') {
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = clamp(a, 0, 1); ctx.textAlign = align; ctx.textBaseline = 'middle';
+  ctx.font = `${weight} ${size}px ${font}, Georgia, serif`; ctx.fillStyle = col; ctx.shadowColor = 'rgba(0,0,0,.95)'; ctx.shadowBlur = 28;
+  ctx.fillText(str, x, y); ctx.restore();
+}
+const subs = []; const sub = (s, a) => subs.push([s, a]);
+function nameCard(name, role, a, x, col, align) {
+  if (a <= 0) return;
+  const dx = (1 - eout(clamp(a, 0, 1))) * (align === 'left' ? -40 : 40);
+  text(name, a, x + dx, 760, 84, '#fff6e0', 'Cinzel', 900, align);
+  text(role, a, x + dx, 830, 40, col, 'Cormorant Garamond', 500, align);
+  ctx.save(); ctx.globalAlpha = clamp(a, 0, 1);
+  const w = 420 * eout(clamp(a, 0, 1)), x0 = align === 'left' ? x : x - w;
+  const g = ctx.createLinearGradient(x0, 0, x0 + w, 0);
+  g.addColorStop(align === 'left' ? 0 : 1, col); g.addColorStop(align === 'left' ? 1 : 0, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.fillRect(x0, 868, w, 2); ctx.restore();
+}
+
+
+// ---- OVOZ: Web Audio bilan yaratilgan musiqa va effektlar ----
+let AC = null, OUT = null, REV = null, muted = false, music = [];
+function audioInit() {
+  if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
+  AC = new (window.AudioContext || window.webkitAudioContext)();
+  const comp = AC.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
+  OUT = AC.createGain(); OUT.gain.value = .9; OUT.connect(comp); comp.connect(AC.destination);
+  REV = AC.createConvolver(); const len = AC.sampleRate * 3.2, ir = AC.createBuffer(2, len, AC.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+  REV.buffer = ir; const rg = AC.createGain(); rg.gain.value = .55; REV.connect(rg); rg.connect(OUT);
+}
+const now = () => AC.currentTime;
+function bus(wet = .4) { const g = AC.createGain(); g.connect(OUT); if (wet > 0) { const w = AC.createGain(); w.gain.value = wet; g.connect(w); w.connect(REV); } return g; }
+let NB = null; function noiseBuf() { if (NB) return NB; NB = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate); const d = NB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return NB; }
+function noise(dur, filt, f1, f2, q, gain, wet, attack = .005) {
+  const t = now(), src = AC.createBufferSource(); src.buffer = noiseBuf(); src.loop = true;
+  const f = AC.createBiquadFilter(); f.type = filt; f.Q.value = q; f.frequency.setValueAtTime(f1, t); f.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  const g = AC.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(f); f.connect(g); g.connect(bus(wet)); src.start(t); src.stop(t + dur + .05);
+}
+function tone(type, f1, f2, dur, gain, wet, attack = .005, delay = 0) {
+  const t = now() + delay, o = AC.createOscillator(); o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  const g = AC.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(bus(wet)); o.start(t); o.stop(t + dur + .05);
+}
+const SFX = {
+  boom(p = 1) { if (!AC || muted) return; tone('sine', 90, 28, 1.6 * p, .9 * p, .3); noise(1.4 * p, 'lowpass', 900, 60, .7, .6 * p, .5); },
+  taiko(p = 1) { if (!AC || muted) return; tone('sine', 140, 45, .6, .8 * p, .35); noise(.18, 'bandpass', 400, 200, 1, .35 * p, .3); },
+  clang() { if (!AC || muted) return; for (const [f, g] of [[1180, .22], [1873, .16], [2610, .12], [3720, .08], [5100, .05]]) tone('sine', f * rnd(.98, 1.02), f * .985, rnd(1.2, 2), g, .6, .002);
+    noise(.25, 'highpass', 4000, 2500, .7, .4, .4); this.taiko(.7); },
+  whoosh(d = .9) { if (!AC || muted) return; noise(d, 'bandpass', 300, 2600, 1.4, .5, .3, d * .6); },
+  thunder() { if (!AC || muted) return; noise(.12, 'highpass', 3000, 1500, .5, .5, .5); noise(3, 'lowpass', 700, 70, .5, .5, .7, .08); },
+  zap() { if (!AC || muted) return; tone('sawtooth', 2400, 300, .35, .12, .5); noise(.3, 'highpass', 5000, 2000, .5, .2, .5); },
+  shimmer() { if (!AC || muted) return; [0, 4, 7, 12, 16, 19].forEach((n, i) => tone('sine', 523 * Math.pow(2, n / 12), 523 * Math.pow(2, n / 12), 2.4, .07, .9, .02, i * .09)); },
+  rise(d = 1.5) { if (!AC || muted) return; noise(d, 'bandpass', 200, 5000, 2, .35, .6, d * .95); tone('sawtooth', 60, 240, d, .08, .5, d * .9); },
+  rumble(d = 4) { if (!AC || muted) return; noise(d, 'lowpass', 120, 90, .5, .55, .3, .6); tone('sine', 41, 39, d, .35, .1, .6); },
+};
+// akkordlar (Hz) bilan kino musiqasi
+const N = n => 55 * Math.pow(2, n / 12); // A1 asosida
+function chord(notes, dur, gain = .06, bright = 900) {
+  if (!AC || muted) return;
+  const t = now();
+  for (const n of notes) for (const det of [-6, 6]) {
+    const o = AC.createOscillator(); o.type = 'sawtooth'; o.frequency.value = N(n); o.detune.value = det;
+    const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = bright; f.Q.value = .5;
+    const g = AC.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 1.2); g.gain.setValueAtTime(gain, t + dur - .3); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 1.2);
+    o.connect(f); f.connect(g); g.connect(bus(.7)); o.start(t); o.stop(t + dur + 1.3); music.push(o);
+  }
+}
+function choir(notes, dur, gain = .05) { // "a" unli tovushiga o'xshash xor
+  if (!AC || muted) return;
+  const t = now();
+  for (const n of notes) for (const det of [-9, 0, 9]) {
+    const o = AC.createOscillator(); o.type = 'sawtooth'; o.frequency.value = N(n); o.detune.value = det;
+    const g = AC.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 1.5); g.gain.setValueAtTime(gain, t + dur - .4); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 1.5);
+    let last = o; for (const [fr, q] of [[800, 6], [1150, 8]]) { const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = fr; f.Q.value = q; last.connect(f); last = f; }
+    const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2500; last.connect(lp);
+    const amp = AC.createGain(); amp.gain.value = 8; lp.connect(amp); amp.connect(g); g.connect(bus(.9)); // filtrlardan keyin ovozni tiklash
+    o.start(t); o.stop(t + dur + 1.6); music.push(o);
+  }
+}
+function stopMusic() { for (const o of music) try { o.stop(); } catch (e) {} music = []; }
+
+// ---- kamera silkinishi va chaqnash ----
+let shake = 0, flash = 0, flashCol = '255,245,220';
+function impact(p = 1, col = '255,245,220') { shake = Math.max(shake, 24 * p); flash = Math.max(flash, .65 * p); flashCol = col; }
+const once = new Set(); const at = (k, c, f) => { if (c && !once.has(k)) { once.add(k); f(); } };
+
+// ---- sahnalar ----
+const S = [
+  { d: 3.6, f(t, n) { // prolog
+      move('battle', [.5, .5, 1], [.55, .45, 1.15], t / n); tint('#000', .4); embers(1);
+      text("Ko'p asrlar oldin...", fade(t, .5, n, .7), W / 2, H / 2 - 40, 68, '#f6e7c1', 'Cormorant Garamond', 500);
+      text("Yorug'lik va Zulmat dunyolari chegarasida", fade(t, 1.4, n, .7), W / 2, H / 2 + 40, 40, '#d8cdb8', 'Cormorant Garamond', 500);
+  } },
+  { d: 3, f(t, n) { // Qudrat sohibi
+      move('battle', [.39, .24, 3.2], [.40, .22, 3.9], t / n);
+      const [x, y] = P(.39, .2); glow(x, y, 600, 'rgba(255,210,120,.35)');
+      if (Math.random() < .6) emit(rnd(0, W), rnd(0, H * .7), 1, '#ffe8a8', 1.5, 1.6, 5, -.03);
+      nameCard('QUDRAT SOHIBI', "Yorug'lik hukmdori", fade(t, .3, n, .5), 140, '#e8b84a', 'left');
+  } },
+  { d: 3, f(t, n) { // Zulmat lordi
+      move('battle', [.82, .27, 2.9], [.83, .25, 3.6], t / n); tint('rgb(60,0,90)', .18, 'multiply');
+      if (Math.random() < .03) { bolt(rnd(900, 1900), BAR, rnd(1000, 1800), rnd(300, 500), '#d9a6ff', 3); impact(.2, '200,150,255'); at('zt' + Math.floor(t), true, () => SFX.zap()); }
+      nameCard('ZULMAT LORDI', 'Soyalar saltanati egasi', fade(t, .3, n, .5), W - 140, '#b77cff', 'right');
+  } },
+  { d: 4.4, f(t, n) { // qilichlar to'qnashuvi
+      const beat = [0, 1.1, 2.2, 3.3].filter(b => t >= b).length - 1, c = t - [0, 1.1, 2.2, 3.3][beat];
+      const z = 1.12 + beat * .1 + c * .04;
+      shot('clash', .48 + Math.sin(beat * 2) * .02, .4, z);
+      at('c' + beat, true, () => { impact(.9); SFX.clang(); SFX.whoosh(.35); const [x, y] = P(.49, .36); emit(x, y, 90, '#ffe9b0', 24, .9, 6, .3); emit(x, y, 50, '#d9a6ff', 20, .9, 6, .3); });
+      const [x, y] = P(.49, .36); glow(x, y, 300 + Math.sin(t * 20) * 30, 'rgba(255,240,200,.7)');
+      if (Math.random() < .25) bolt(rnd(1100, 1900), BAR, rnd(900, 1500), rnd(350, 650), '#c99bff', 2);
+      embers(2, '#ff9d3c');
+      sub("Ayovsiz jang kunlar va tunlar davom etdi...", fade(t, .2, n, .4));
+  } },
+  { d: 4, f(t, n) { // kuchlar teng
+      move('beams', [.5, .45, 1.05], [.5, .43, 1.3], t / n);
+      const [x, y] = P(.49, .4), pulse = .6 + .4 * Math.sin(t * 14);
+      glow(x, y, 420 + pulse * 80, 'rgba(255,255,255,.55)'); glow(x - 160, y, 260, 'rgba(255,200,90,.4)', pulse); glow(x + 160, y, 260, 'rgba(180,90,255,.4)', 1 - pulse * .5);
+      emit(x, y, 4, Math.random() < .5 ? '#ffe2a0' : '#dcb6ff', 16, .7, 6, 0);
+      shake = Math.max(shake, 6);
+      at('bx', t > n - .5, () => { impact(1.4); SFX.boom(1.4); });
+      sub("Ularning kuchi mutlaqo teng edi. Hech biri yengmadi.", fade(t, .2, n, .4));
+  } },
+  { d: 5, f(t, n) { // sulh
+      move('handshake', [.42, .45, 1], [.34, .42, 1.15], t / n);
+      const [x, y] = P(.233, .7); glow(x, y, 140, 'rgba(255,235,180,.55)', .6 + .3 * Math.sin(t * 4));
+      if (Math.random() < .5) embers(1);
+      sub("Charchagan hukmdorlar qilichlarini yerga qadab, sulh tuzdilar.", fade(t, .3, n, .5));
+  } },
+  { d: 4.4, f(t, n) { // xiyonat
+      const z = t < .4 ? lerp(1.5, 1.08, eout(t / .4)) : lerp(1.08, 1.22, (t - .4) / (n - .4));
+      shot('betray', .5, .5, z);
+      at('bt', true, () => impact(1.5, '200,130,255'));
+      const [x, y] = P(.49, .36); glow(x, y, 220 + Math.sin(t * 18) * 30, 'rgba(190,90,255,.35)');
+      const [sx, sy] = P(.6, .5); glow(sx, sy, 200, 'rgba(255,225,150,.3)', .7 + .3 * Math.sin(t * 9));
+      if (Math.random() < .3) { const [a, b] = P(.3, .2); bolt(a, b, x, y, '#d0a0ff', 3); }
+      emit(x + rnd(-80, 80), y + rnd(-80, 80), 3, '#d7a8ff', 6, .6, 6, 0);
+      sub("Ammo Zulmat lordi to'satdan xiyonat qildi!", fade(t, .2, n, .4));
+  } },
+  { d: 4.4, f(t, n) { // portalga otish
+      move('throw', [.42, .5, 1.1], [.22, .4, 1.45], t / n);
+      const [x, y] = P(.11, .42); glow(x, y, 380, 'rgba(120,200,255,.45)', .7 + .3 * Math.sin(t * 6));
+      for (let i = 0; i < 3; i++) { const a = rnd(0, 6.283), r = rnd(250, 420); parts.push({ x: x + Math.cos(a) * r, y: y + Math.sin(a) * r, vx: -Math.cos(a) * 5, vy: -Math.sin(a) * 5, life: .8, max: .8, col: '#bfe9ff', size: 4, grav: 0, drag: 1 }); }
+      sub("\"O'g'lim... yasha. Kuchli bo'l!\"", fade(t, .3, n, .4));
+  } },
+  { d: 4.2, f(t, n) { // portal yopiladi
+      move('close', [.45, .5, 1.05], [.25, .42, 1.3], t / n);
+      const [x, y] = P(.14, .41), cl = seg(t, 1.2, 3.2);
+      // portal nuqtaga qisqaradi: atrofini qoraytirib, markazda yorqin nur
+      ctx.save(); ctx.globalAlpha = eio(cl) * .85;
+      const g = ctx.createRadialGradient(x, y, 30, x, y, 520); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.35, 'rgba(10,5,25,.9)'); g.addColorStop(1, 'rgba(10,5,25,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 520, 0, 6.283); ctx.fill(); ctx.restore();
+      glow(x, y, lerp(300, 60, eio(cl)), 'rgba(220,245,255,.95)');
+      at('clr', t > .2, () => SFX.rise(2.9));
+      at('cl', cl >= 1, () => { impact(1.6, '220,245,255'); SFX.boom(1.6); SFX.shimmer(); emit(x, y, 160, '#ffffff', 30, .9, 5, 0); });
+      if (cl >= 1) glow(x, y, 900 * (1 - seg(t, 3.2, 4)), 'rgba(200,240,255,.5)');
+      sub("...va portalni abadiy yopdi.", fade(t, .3, n, .4));
+      tint('#000', seg(t, n - .8, n));
+  } },
+  { d: 4, f(t, n) { // yillar o'tdi
+      move('years', [.4, .5, 1.25], [.45, .5, 1.05], t / n); tint('#000', .25 + .5 * (1 - seg(t, 2, 3.4)));
+      text("Yillar o'tdi...", fade(t, .2, 2.4, .5), W / 2, H / 2, 60, '#efe6d2', 'Cormorant Garamond', 500);
+      const [x, y] = P(.355, .42); glow(x, y, 120, 'rgba(255,215,130,.7)', seg(t, 2, 3) * (.7 + .3 * Math.sin(t * 5)));
+      embers(1, '#ffd27a');
+      const a = seg(t, 2.6, 3.6);
+      at('ttl', a > 0, () => { SFX.taiko(1); SFX.boom(.8); SFX.shimmer(); });
+      if (a > 0) {
+        ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = '900 130px Cinzel, Georgia, serif';
+        const g = ctx.createLinearGradient(0, 260, 0, 420); g.addColorStop(0, '#fff6d6'); g.addColorStop(.5, '#f2c35a'); g.addColorStop(1, '#9a6a1c');
+        ctx.fillStyle = g; ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 40; ctx.fillText('NUR VORISI', W * .64, 330);
+        ctx.restore();
+        text("Endi navbat senga.", a, W * .64, 440, 46, '#fff3dc', 'Cormorant Garamond', 500);
+      }
+  } },
+];
+let acc = 0; for (const s of S) { s.s = acc; acc += s.d; } // jami 40 soniya
+const XF = .45; // kadrlar orasidagi o'tish
+// har bir sahna boshlanganda: musiqa va asosiy effekt
+const ENTER = [
+  () => { chord([0, 7, 12, 15], 3.8, .05, 500); SFX.rumble(3.5); },                       // prolog: Am
+  () => { chord([8, 15, 20, 24], 3.2, .05, 1400); choir([20, 24, 27], 3, .045); SFX.shimmer(); }, // Qudrat: F, nurli
+  () => { chord([1, 8, 13, 16], 3.2, .06, 600); SFX.thunder(); },                        // Zulmat: Bb minor, qorong'i
+  () => { chord([0, 7, 12], 4.6, .07, 1200); },                                          // jang
+  () => { chord([5, 12, 17, 20], 4.2, .06, 1600); choir([17, 20, 24], 4, .05); SFX.rumble(4); SFX.rise(3.5); }, // teng kuchlar
+  () => { chord([3, 10, 15, 19], 5.2, .05, 900); choir([22, 27], 5, .035); },             // sulh: C major, iliq
+  () => { chord([1, 8, 13, 16], 4.6, .07, 700); SFX.boom(1.3); SFX.zap(); },             // xiyonat
+  () => { chord([-2, 5, 10, 13], 4.6, .06, 1100); choir([17, 22, 25], 4.4, .05); SFX.whoosh(1.2); }, // portal
+  () => { chord([0, 7, 12, 15], 4.4, .06, 900); },                                       // portal yopiladi
+  () => { chord([3, 10, 15, 19, 22], 4.6, .05, 1500); choir([22, 27, 31], 4.4, .045); },  // yillar o'tdi
+];
+function frame(t) {
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  let i = S.findIndex(s => t < s.s + s.d); if (i < 0) i = S.length - 1;
+  const s = S[i], lt = t - s.s;
+  at('enter' + i, true, () => ENTER[i] && ENTER[i]());
+  if (i > 0 && lt < XF) { const p = S[i - 1]; p.f(p.d, p.d); ctx.save(); ctx.globalAlpha = lt / XF; s.f(lt, s.d); ctx.restore(); }
+  else s.f(lt, s.d);
+  if (i === 0) tint('#000', 1 - seg(t, 0, 1.2));
+}
+
+// ---- asosiy sikl ----
+let t0 = 0, last = 0, running = false;
+function render(now) {
+  const t = Math.min((now - t0) / 1000, DUR), dt = Math.min(.05, (now - last) / 1000); last = now;
+  subs.length = 0;
+  ctx.save();
+  if (shake > .5) { ctx.translate(W / 2 + rnd(-shake, shake), H / 2 + rnd(-shake, shake)); ctx.scale(1.03, 1.03); ctx.translate(-W / 2, -H / 2); shake *= .86; } else shake = 0;
+  frame(t); stepParts(dt);
+  ctx.restore();
+  if (flash > .01) { ctx.fillStyle = `rgba(${flashCol},${flash})`; ctx.fillRect(0, 0, W, H); flash *= .85; }
+  const v = ctx.createRadialGradient(W / 2, H / 2, H * .4, W / 2, H / 2, H * 1.05);
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.6)'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.globalCompositeOperation = 'overlay'; ctx.fillStyle = ctx.createPattern(grain, 'repeat');
+  ctx.translate(rnd(0, 256), rnd(0, 256)); ctx.fillRect(-256, -256, W + 512, H + 512); ctx.restore();
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, BAR); ctx.fillRect(0, H - BAR, W, BAR);
+  for (const [s, a] of subs) text(s, a, W / 2, H - BAR / 2, 40, '#efe6d2', 'Cormorant Garamond', 500);
+  if (t >= DUR) return finish();
+  if (running) requestAnimationFrame(render);
+}
+function finish() {
+  running = false; skipBtn.classList.add('off');
+  startBtn.textContent = "O'yinni boshlash"; startBtn.style.top = '72%'; startBtn.style.left = '64%'; startBtn.classList.remove('off');
+  // O'yinning o'zi tayyor bo'lgach, shu yerga ulanadi; hozircha kirishni qayta ko'rsatadi
+  startBtn.onclick = () => { if (window.onIntroDone) window.onIntroDone(); else { startBtn.style.left = '50%'; play(); } };
+}
+function play() {
+  audioInit(); stopMusic();
+  startBtn.classList.add('off'); skipBtn.classList.remove('off'); muteBtn.classList.remove('off');
+  parts = []; once.clear(); shake = flash = 0;
+  running = true; t0 = last = performance.now(); requestAnimationFrame(render);
+}
+startBtn.onclick = play;
+// O'yin ichida (iframe) ochilganda: o'zi boshlanadi va tugagach o'yinga xabar beradi
+const EMBED = /[?&]embed/.test(location.search);
+if (EMBED) {
+  window.onIntroDone = () => { stopMusic(); parent.postMessage('nv-intro-done', '*'); };
+  addEventListener('pointerdown', () => { if (AC && AC.state === 'suspended') AC.resume(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' || e.key === 'Enter') { if (running) skipBtn.onclick(); else if (t0) window.onIntroDone(); } });
+}
+muteBtn.onclick = () => { muted = !muted; muteBtn.textContent = muted ? '🔇' : '🔊'; if (OUT) OUT.gain.setTargetAtTime(muted ? 0 : .9, AC.currentTime, .05); };
+skipBtn.onclick = () => { stopMusic(); t0 = performance.now() - (DUR - 2) * 1000; parts = []; };
+window.__seek = s => { t0 = performance.now() - s * 1000; };
+const poster = () => { if (running) return; shot('battle', .5, .5, 1); tint('#000', .55); text('NUR VORISI', 1, W / 2, H / 2 - 150, 120, '#f2c35a', 'Cinzel', 900); };
+if (IMG.battle.complete) poster(); else IMG.battle.onload = poster;
+if (EMBED) { const go = () => play(); if (document.fonts) document.fonts.ready.then(go); else go(); }
+}
+</script>
+</body>
+</html>

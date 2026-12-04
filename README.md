@@ -14,7 +14,7 @@ Siz o‘sha bola bo‘lib o‘ynaysiz: dushmanlarni yengasiz, kuchayasiz, otangi
 ## 🎮 Qanday o‘ynash kerak
 
 1. `index.html` ni brauzerda oching (Chrome, Firefox, Edge, Safari).
-2. **Yangi o‘yin** tugmasini bosing — 40 soniyalik kirish animatsiyasi boshlanadi (uni **O‘tkazib yuborish** tugmasi yoki `Esc` bilan o‘tkazib yuborsa bo‘ladi).
+2. **Yangi o‘yin** tugmasini bosing — 40 soniyalik **«Nur vorisi»** kirish animatsiyasi (haqiqiy rasmlar, musiqa va effektlar) boshlanadi. Uni **O‘tkazib yuborish** tugmasi yoki `Esc` bilan o‘tkazsa bo‘ladi, oxirida **O‘yinni boshlash** ni bosing.
 3. Dushmanlarni yengib **XP** va **oltin** to‘plang, darajangizni oshiring.
 4. Har bosqich oxirida **boss** bor. Bossni yenggach, portalga kiring.
 5. Bosqichlar orasidagi **do‘konda** oltinga kuch sotib oling.
@@ -28,6 +28,21 @@ Siz o‘sha bola bo‘lib o‘ynaysiz: dushmanlarni yengasiz, kuchayasiz, otangi
 | 4 | Zulmat qal’asi | **Zulmat lordi** |
 
 Joni 50% ga tushganda bosslar g‘azablanadi: tezroq hujum qiladi va yangi usullar ishlatadi.
+
+### 🌑 Zulmat qo‘shini (dushmanlar)
+| Dushman | Xususiyati | Bosqich |
+|---------|-----------|---------|
+| Zulmat qilichbozi | Yaqin jangchi, tez hujum | 1–3 |
+| Elita zulmat qilichbozi | Qizil zirh, ketma-ket 2 ta zarba, zarbadan to‘xtamaydi | 3–4 |
+| Zulmat nayzachisi | Nayzani uzoqdan oldinga sanchadi | 1–3 |
+| Elita zulmat nayzachisi | Oldinga otilib sanchadi (uzoq masofa) | 3–4 |
+| Zulmat kamonchisi | Masofa saqlab o‘q otadi | 2–4 |
+| Elita zulmat kamonchisi | Bir yo‘la 3 ta o‘q otadi | 4 |
+| Zulmat sehrgari | O‘yinchiga burilib boradigan sehr shari otadi, yaqinlashsangiz teleport bo‘ladi | 2–4 |
+| Zulmat katapultasi | Joyidan qimirlamaydi, tosh otadi (tushadigan joy qizil bilan belgilanadi) | 3–4 |
+| Zulmat lordi | Oxirgi boss; endi yordamga Zulmat qilichbozlarini chaqiradi | 4 |
+
+Elita askarlar atrofida qizil nur bor. Toshlarni va o‘qlarni qilich bilan urib qaytarish mumkin.
 
 ## ⌨️ Boshqaruv
 
@@ -68,14 +83,14 @@ O‘yin har bosqich boshida avtomatik saqlanadi (`localStorage`). Pauza menyusid
 index.html        — asosiy sahifa va menyular
 css/style.css     — dizayn
 js/audio.js       — ovoz effektlari va musiqa (Web Audio, fayllarsiz)
-js/art.js         — umumiy grafika: qahramonlar, zarrachalar, portal, chaqmoq
-js/intro.js       — 40 soniyalik kinematografik kirish
+js/art.js         — umumiy grafika: real nisbatli odamlar, super kuch effektlari, zarrachalar, portal
+intro/            — «Nur vorisi» kirish animatsiyasi (rasmlar, shriftlar, ovoz kod bilan)
 js/levels.js      — bosqichlar, fizika, fon chizish
 js/enemies.js     — dushmanlar va bosslar
 js/player.js      — o‘yinchi va qobiliyatlar
 js/ui.js          — boshqaruv, HUD, saqlash, menyular
 js/game.js        — asosiy o‘yin sikli
-assets/           — ixtiyoriy rasmlar (battle.jpg qo‘yilsa, menyu fonida chiqadi)
+assets/battle.jpg — menyu fonidagi jang surati
 ```
 
-Barcha grafika kod bilan chiziladi, shuning uchun o‘yin rasmlarsiz ham to‘liq ishlaydi.
+O‘yin ichidagi grafika kod bilan chiziladi: odamlar mushakli silliq shakllarda, zirh naqshli, kuchli jangchilar atrofida aura alangasi va chaqmoq chaqnaydi.

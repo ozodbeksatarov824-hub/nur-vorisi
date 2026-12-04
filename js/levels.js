@@ -11,25 +11,25 @@
   QM.LEVELS = [
     {
       id: 1, name: 'Sirli o‘rmon', seed: 11, width: 4300, boss: 'qoriqchi',
-      types: { soya: 5, korshapalak: 3 }, gap: [260, 380], pit: [90, 120],
+      types: { soya: 3, korshapalak: 2, zqilich: 3, znayza: 2 }, gap: [260, 380], pit: [90, 120],
       story: 'Portal meni noma’lum o‘rmonga tashladi... Otamning qudrati menda uyg‘onishi kerak.',
       theme: { key: 'forest', sky: ['#040b14', '#10303a', '#2f5a4e'], orb: '#dff5e6', far: '#10283a', mid: '#0a1c1e', ground: '#1a2414', top: '#4e8a34', plat: '#3a2c1e', platTop: '#5e9a3e', fog: '160,230,190', part: '#c8ff8a' },
     },
     {
       id: 2, name: 'Muz g‘orlari', seed: 23, width: 4700, boss: 'muz',
-      types: { soya: 3, korshapalak: 3, kamonchi: 3 }, gap: [240, 360], pit: [95, 130],
+      types: { soya: 1, korshapalak: 2, kamonchi: 1, zqilich: 2, znayza: 2, zkamon: 3, zsehr: 2 }, gap: [240, 360], pit: [95, 130],
       story: 'Sovuq g‘orlarda ham zulmat izlari bor. Men kuchayib boryapman.',
       theme: { key: 'ice', sky: ['#02070f', '#0b2236', '#1d4a63'], orb: '#cdeeff', far: '#0c2233', mid: '#0e2c40', ground: '#1b3346', top: '#cfeeff', plat: '#2a4a60', platTop: '#e2f6ff', fog: '170,220,255', part: '#ffffff' },
     },
     {
       id: 3, name: 'Olovli qoyalar', seed: 37, width: 5000, boss: 'olov',
-      types: { soya: 2, korshapalak: 2, kamonchi: 3, zirhli: 3 }, gap: [230, 340], pit: [100, 135],
+      types: { korshapalak: 1, zqilich: 2, znayza: 2, zkamon: 2, zsehr: 2, zirhli: 2, zqilichE: 1, znayzaE: 1, zkatapulta: 1 }, gap: [230, 340], pit: [100, 135],
       story: 'Lava daryolari ortida Zulmat lordining qal’asi ko‘rinmoqda.',
       theme: { key: 'fire', sky: ['#120303', '#3a0a06', '#8a2a0a'], orb: '#ffb36b', far: '#2a0806', mid: '#1c0604', ground: '#24120c', top: '#7a3a1a', plat: '#3a1a10', platTop: '#a0461e', fog: '255,140,60', part: '#ffae4a' },
     },
     {
       id: 4, name: 'Zulmat qal’asi', seed: 53, width: 5300, boss: 'lord',
-      types: { soya: 4, korshapalak: 2, kamonchi: 3, zirhli: 3 }, gap: [210, 320], pit: [100, 140],
+      types: { soya: 2, korshapalak: 1, zkamon: 1, zsehr: 2, zirhli: 1, zqilichE: 2, znayzaE: 2, zkamonE: 2, zkatapulta: 1 }, gap: [210, 320], pit: [100, 140],
       story: 'Mana u — otamga xiyonat qilgan zolim. Qasos vaqti keldi!',
       theme: { key: 'dark', sky: ['#05020a', '#1a0a26', '#3a1036'], orb: '#ff4a5a', far: '#140a1c', mid: '#0e0614', ground: '#1a1420', top: '#4a3a5a', plat: '#2a2032', platTop: '#6a5a7a', fog: '180,90,220', part: '#c77dff' },
     },

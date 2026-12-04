@@ -17,13 +17,21 @@
   /* ================= Holatlar ================= */
   G.toMenu = function () {
     G.state = 'menu'; UI.refreshMenu(); UI.show('scr-menu');
-    UI.el('pauseBtn').classList.add('hidden'); UI.el('skipBtn').classList.add('hidden'); UI.el('touch').classList.remove('play');
+    UI.el('pauseBtn').classList.add('hidden'); UI.el('touch').classList.remove('play');
     A.startMusic('menu');
   };
+  /** "Nur vorisi" kirish animatsiyasi (intro/ papkasi) butun ekranli oynada ochiladi */
   G.playIntro = function (then) {
     G.state = 'intro'; UI.hideAll(); A.stopMusic();
-    UI.el('skipBtn').classList.remove('hidden');
-    QM.Intro.start(() => { UI.el('skipBtn').classList.add('hidden'); then(); });
+    const fr = document.createElement('iframe');
+    fr.id = 'introFrame'; fr.src = 'intro/index.html?embed=1'; fr.allow = 'autoplay; fullscreen';
+    document.body.appendChild(fr);
+    const done = e => {
+      if (e.data !== 'nv-intro-done') return;
+      removeEventListener('message', done); fr.remove(); then();
+    };
+    addEventListener('message', done);
+    fr.addEventListener('load', () => { try { fr.contentWindow.focus(); } catch (err) { /* boshqa manba */ } });
   };
   G.newGame = function () {
     const st = QM.defaultStats();
@@ -203,6 +211,13 @@
     // Snaryadlar
     for (const pr of G.projs) {
       pr.life -= dt; if (pr.grav) pr.vy += pr.grav * dt;
+      if (pr.home && pr.from === 'enemy' && pr.life > 2) { // sehrgar shari o'yinchiga burilib boradi
+        const want = Math.atan2(p.cy - pr.y, p.cx - pr.x), cur = Math.atan2(pr.vy, pr.vx), sp = Math.hypot(pr.vx, pr.vy);
+        let da = want - cur; while (da > Math.PI) da -= TAU; while (da < -Math.PI) da += TAU;
+        const na = cur + QM.clamp(da, -pr.home * dt, pr.home * dt);
+        pr.vx = Math.cos(na) * sp; pr.vy = Math.sin(na) * sp;
+        if (Math.random() < 0.5) G.parts.add({ x: pr.x, y: pr.y, life: 0.35, size: 4, color: '#5a1a8a', glow: 1 });
+      }
       pr.x += pr.vx * dt; pr.y += pr.vy * dt;
       if (pr.life <= 0) { pr.dead = true; continue; }
       const box = { x: pr.x - pr.r, y: pr.y - pr.r, w: pr.r * 2, h: pr.r * 2 };
@@ -331,6 +346,14 @@
       } else if (pr.kind === 'wave') {
         QM.glow(ctx, pr.x, QM.GY - 16, 34, pr.color, 0.9);
         ctx.fillStyle = pr.color; ctx.beginPath(); ctx.moveTo(pr.x - 14, QM.GY); ctx.lineTo(pr.x, QM.GY - 34 - Math.sin(t * 40) * 4); ctx.lineTo(pr.x + 14, QM.GY); ctx.fill();
+      } else if (pr.kind === 'rock') {
+        // Katapulta toshi: yerga tushadigan joy belgisi, olovli dum
+        const a = 0.35 + 0.25 * Math.sin(t * 25);
+        ctx.fillStyle = `rgba(255,70,50,${a})`; ctx.beginPath(); ctx.ellipse(pr.tx, QM.GY, 22, 5, 0, 0, TAU); ctx.fill();
+        QM.glow(ctx, pr.x, pr.y, 26, 'rgba(255,120,40,0.85)');
+        ctx.fillStyle = '#4a3a30'; ctx.beginPath(); ctx.arc(pr.x, pr.y, pr.r, 0, TAU); ctx.fill();
+        ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.arc(pr.x + 2, pr.y + 2, pr.r * 0.6, 0, TAU); ctx.fill();
+        if (Math.random() < 0.8) G.parts.add({ x: pr.x, y: pr.y, vx: -pr.vx * 0.1, vy: -pr.vy * 0.1, life: 0.4, size: 5, color: '#ff8a3a', glow: 1 });
       } else {
         QM.glow(ctx, pr.x, pr.y, pr.r * 2.6, pr.color, 0.95);
         ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(pr.x, pr.y, pr.r * 0.45, 0, TAU); ctx.fill();
@@ -387,7 +410,7 @@
     QM.drawPortal(ctx, 700, 330, 95, menuT * 1.2);
     QM.drawRidge(ctx, menuRidge2, '#08050e', 600);
     ctx.fillStyle = '#050308'; ctx.fillRect(0, 470, W, 70);
-    QM.drawFigure(ctx, { x: 560, y: 472, s: 1.25, face: 1, t: menuT, pose: 'idle', body: '#2d4f8e', armor: '#e4c46c', cape: '#e8b54a', legs: '#22283a', skin: '#e8bf98', hair: '#3a2414', helm: 'hair', weapon: 'sword', blade: '#eef4ff', bladeGlow: '#ffd36b', armAng: -0.4, glow: 'rgba(255,215,120,0.3)' });
+    QM.drawFigure(ctx, { x: 560, y: 472, s: 1.25, face: 1, t: menuT, pose: 'idle', body: '#2d4f8e', armor: '#e4c46c', cape: '#e8b54a', legs: '#22283a', skin: '#e8bf98', hair: '#3a2414', helm: 'hair', weapon: 'sword', blade: '#eef4ff', bladeGlow: '#ffd36b', armAng: -0.4, glow: 'rgba(255,215,120,0.3)', emblem: '#fff3c0', trimC: '#fff3c0', power: { color: '#ffd36b', level: 0.9 } });
     if (Math.random() < 0.5) menuParts.add({ x: QM.rand(0, W), y: H + 5, vx: QM.rand(-10, 10), vy: QM.rand(-60, -25), life: QM.rand(4, 7), size: QM.rand(1, 2.4), color: Math.random() < 0.5 ? '#ffb347' : '#ffd36b', glow: 1, drag: 1 });
     menuParts.update(dt); menuParts.draw(ctx);
     const vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, H);
@@ -400,9 +423,8 @@
     let dt = Math.min(0.033, (ts - last) / 1000 || 0); last = ts;
     ctx.setTransform(QM.pxScale, 0, 0, QM.pxScale, 0, 0);
     switch (G.state) {
-      case 'intro':
-        if (I.pressed.pause || I.pressed.enter) QM.Intro.skip();
-        QM.Intro.update(dt); if (G.state === 'intro') QM.Intro.draw(ctx);
+      case 'intro': // kirish alohida oynada ijro bo'ladi
+        ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
         break;
       case 'play':
         if (G.slowmo > 0) { G.slowmo -= dt; dt *= 0.35; }

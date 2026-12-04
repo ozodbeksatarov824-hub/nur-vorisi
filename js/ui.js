@@ -97,7 +97,6 @@
     on('btnDeadMenu', () => G.toMenu());
     on('btnNext', () => G.nextStage());
     on('btnWinMenu', () => G.toMenu());
-    UI.el('skipBtn').addEventListener('click', e => { e.preventDefault(); QM.Intro.skip(); });
     UI.el('pauseBtn').addEventListener('click', e => { e.preventDefault(); G.togglePause(); });
     UI.refreshSound();
   };
