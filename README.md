@@ -5,44 +5,36 @@ Hech qanday server yoki o‘rnatish kerak emas: `index.html` faylini ochsangiz b
 
 ## 📜 Syujet
 
-Nur qo‘shini (Qudrat sohibi boshchiligida) va Zulmat qo‘shini (Zulmat lordi boshchiligida) o‘rtasida ayovsiz jang bo‘ladi.
-Ikki hukmdor yakkama-yakka urushadi, ammo kuchlari teng chiqadi va ular sulh tuzadi.
-Shunda Zulmat lordi xiyonat qiladi. Qudrat sohibi kichik o‘g‘lini qutqarish uchun portal ochib, uni boshqa dunyoga yuboradi.
+O‘yin «Nur vorisi» kirish animatsiyasi bilan boshlanadi: Nur qo‘shini (Qudrat sohibi) va Zulmat qo‘shini (Zulmat lordi) urushadi, kuchlari teng chiqib sulh tuzishadi, so‘ng lord xiyonat qiladi va Qudrat sohibi o‘g‘lini portal orqali boshqa dunyoga yuboradi.
 
-Siz o‘sha bola bo‘lib o‘ynaysiz: dushmanlarni yengasiz, kuchayasiz, otangizning qudratini uyg‘otasiz va **Zulmat lordidan qasos olasiz**.
+Siz o‘sha bola — **Nur vorisi** bo‘lib o‘ynaysiz. Uning qudrati boshida atigi **10**.
+* **Zulmat sehrgari** uni butun o‘yin davomida qidiradi: zonalarda uning **ko‘zi** osmonda kezadi. Yashil nuriga tushsangiz, Sehrgar ovchilari keladi.
+* **100-zona** — Sehrgarning soyasi bilan birinchi uchrashuv.
+* **200-zona** — zindon asiri aytadi: **otang tirik!**
+* **210-zona, Abadiy zindon** — g‘azabdan qudrat **10 → 10 000 000** ga ko‘tariladi va zindon yer bilan yakson bo‘ladi. Keyin kuch yana uxlaydi.
+* **400-zona** — Zulmat lordi yengiladi va haqiqat ochiladi: uni yillar davomida **Zulmat sehrgari boshqargan**, xiyonatni ham sehrgar qildirgan.
+* **420-zona, final** — Sehrgar otaning nuri va lordning zulmatini o‘g‘irlab, **uch qiyofada** jang qiladi.
 
-## 🎮 Qanday o‘ynash kerak
+## 🗺 Olam: 10 dunyo × 42 zona = 420 zona, 42 boss
 
-1. `index.html` ni brauzerda oching (Chrome, Firefox, Edge, Safari).
-2. **Yangi o‘yin** tugmasini bosing — 40 soniyalik **«Nur vorisi»** kirish animatsiyasi (haqiqiy rasmlar, musiqa va effektlar) boshlanadi. Uni **O‘tkazib yuborish** tugmasi yoki `Esc` bilan o‘tkazsa bo‘ladi, oxirida **O‘yinni boshlash** ni bosing.
-3. Dushmanlarni yengib **XP** va **oltin** to‘plang, darajangizni oshiring.
-4. Har bosqich oxirida **boss** bor. Bossni yenggach, portalga kiring.
-5. Bosqichlar orasidagi **do‘konda** oltinga kuch sotib oling.
+| # | Dunyo | Zonalar | Bosslar |
+|---|-------|---------|---------|
+| 1 | Sirli o‘rmon | 1–42 | Tikanli qorovul, Qorabo‘ri, Ildizlar sehrgari, O‘rmon qo‘riqchisi |
+| 2 | Muz g‘orlari | 43–84 | Qor bo‘risi, Sovuqqo‘l, Muz golemi, Qish malikasi Ayozoy |
+| 3 | Qum sahrosi | 85–126 | Qum qaroqchisi Bo‘ron, **Sehrgarning soyasi**, Chayon qiroli, Mumiyolar sultoni |
+| 4 | Olovli qoyalar | 127–168 | Lava sarkardasi, Olov ajdahosi, Kul jangchisi, Otashbek |
+| 5 | Abadiy zindon yo‘li | 169–210 | Ilon-malika, Zaharli qassob, Ruhlar ovchisi, Zindon darvozaboni, **Abadiy zindon qo‘riqchisi** |
+| 6 | Osmon orollari | 211–252 | Momaqaldiroq ajdari, Shamol raqqosasi, Momaqaldiroq xoni, Osmon qal’asi sarkardasi |
+| 7 | Kristall vodiy | 253–294 | Kristall golemi, Oyna sehrgari, Ametist ritsari, Kristall ajdahosi |
+| 8 | Vayrona shahar | 295–336 | Qonli gladiator, Suyak qiroli, Qora otliq, Vayronalar yirtqichi |
+| 9 | Zulmat qal’asi | 337–378 | Zulmat darvozaboni, Qora ruhoniy, Qorasoya, Zulmat ajdahosi |
+| 10 | Sehrgar minorasi | 379–420 | Shogird Zahro, Taxt qo‘riqchisi, **Zulmat lordi**, Sehrgarning soya qiyofasi, **Zulmat sehrgari** |
 
-### Bosqichlar
-| # | Bosqich | Boss |
-|---|---------|------|
-| 1 | Sirli o‘rmon | O‘rmon qo‘riqchisi |
-| 2 | Muz g‘orlari | Muz golemi |
-| 3 | Olovli qoyalar | Olov sarkardasi |
-| 4 | Zulmat qal’asi | **Zulmat lordi** |
-
-Joni 50% ga tushganda bosslar g‘azablanadi: tezroq hujum qiladi va yangi usullar ishlatadi.
-
-### 🌑 Zulmat qo‘shini (dushmanlar)
-| Dushman | Xususiyati | Bosqich |
-|---------|-----------|---------|
-| Zulmat qilichbozi | Yaqin jangchi, tez hujum | 1–3 |
-| Elita zulmat qilichbozi | Qizil zirh, ketma-ket 2 ta zarba, zarbadan to‘xtamaydi | 3–4 |
-| Zulmat nayzachisi | Nayzani uzoqdan oldinga sanchadi | 1–3 |
-| Elita zulmat nayzachisi | Oldinga otilib sanchadi (uzoq masofa) | 3–4 |
-| Zulmat kamonchisi | Masofa saqlab o‘q otadi | 2–4 |
-| Elita zulmat kamonchisi | Bir yo‘la 3 ta o‘q otadi | 4 |
-| Zulmat sehrgari | O‘yinchiga burilib boradigan sehr shari otadi, yaqinlashsangiz teleport bo‘ladi | 2–4 |
-| Zulmat katapultasi | Joyidan qimirlamaydi, tosh otadi (tushadigan joy qizil bilan belgilanadi) | 3–4 |
-| Zulmat lordi | Oxirgi boss; endi yordamga Zulmat qilichbozlarini chaqiradi | 4 |
-
-Elita askarlar atrofida qizil nur bor. Toshlarni va o‘qlarni qilich bilan urib qaytarish mumkin.
+* Har 10-zona — boss. Har 5-zona — **qamal**: 3 to‘lqin dushman.
+* Bosslarning 12 xil hujumi bor: hamla, sakrab urish, sharlar, osmondan yog‘ish, chaqirish, teleport, halqa, gorizontal nur, yerdan ustunlar, uchtalik hamla, soya nusxalar, chaqmoq. Joni 50% ga tushganda bosslar g‘azablanadi.
+* Maxluq bosslar: bo‘ri, golem, chayon, ajdaho, ilon-malika.
+* Har zonada 3 ta yulduz bor: ★ zonani tugatish, ★ 70% dushmanni yengish, ★ kam zarar olish. **Keyingi dunyo ochilishi uchun joriy dunyoda ★ 84 (126 tadan) kerak.**
+* Dushmanlar zona sari kuchayadi. Xaritadan istalgan ochiq zonani qayta o‘ynab, kuch va oltin to‘plash mumkin.
 
 ## ⌨️ Boshqaruv
 
@@ -69,13 +61,21 @@ Elita askarlar atrofida qizil nur bor. Toshlarni va o‘qlarni qilich bilan urib
 | 3 | Ikki karra sakrash |
 | 5 | Qudrat portlashi — atrofdagi barcha dushmanlarga zarba |
 | 7 | Otaning g‘azabi — uchtalik nur o‘qi, ko‘proq kritik zarba |
+| 15 | Nur to‘lqini — 3-zarbada qilichdan to‘lqin uchadi |
+| 30 | Otaning qalqoni — zarar 20% kam |
+| 50 | Nur ruhi — har zonada bir marta qayta turish |
+| 75 | Nur bo‘roni — portlash dushmanlarga chaqmoq yog‘diradi |
+| 100 | Quyosh qilichi — qilich uzunroq va 30% kuchliroq |
 
 💡 Maslahat: dushman o‘qlarini qilich bilan urib qaytarish mumkin!
 
 ## 💾 Saqlash
 
-O‘yin har bosqich boshida avtomatik saqlanadi (`localStorage`). Pauza menyusidagi **Saqlash** tugmasi ham bor.
-**Davom ettirish** o‘yinni oxirgi saqlangan bosqich boshidan, to‘plangan daraja va oltin bilan boshlaydi.
+Har zona tugaganda o‘yin avtomatik saqlanadi (`localStorage`): daraja, qudrat, oltin, yulduzlar, ochiq zonalar.
+**Davom ettirish** xaritani ochadi.
+
+## 🧪 Test
+`node test/smoke.js` — 420 zonaning hammasini quradi, 42 boss jangini, qamalni, uyg‘onishni va syujet sahnalarini soxta kanvasda ishlatib, xatolarni tekshiradi.
 
 ## 📁 Tuzilma
 
@@ -85,8 +85,11 @@ css/style.css     — dizayn
 js/audio.js       — ovoz effektlari va musiqa (Web Audio, fayllarsiz)
 js/art.js         — umumiy grafika: real nisbatli odamlar, super kuch effektlari, zarrachalar, portal
 intro/            — «Nur vorisi» kirish animatsiyasi (rasmlar, shriftlar, ovoz kod bilan)
-js/levels.js      — bosqichlar, fizika, fon chizish
-js/enemies.js     — dushmanlar va bosslar
+js/world.js       — 10 dunyo, 420 zona, 42 boss ma’lumotlari, qiyinlik
+js/beasts.js      — maxluq bosslar (bo‘ri, golem, chayon, ajdaho, ilon)
+js/levels.js      — zona generatsiyasi, fizika, 11 xil muhit foni
+js/enemies.js     — dushmanlar va bosslar (hujumlar)
+js/story.js       — syujet sahnalari
 js/player.js      — o‘yinchi va qobiliyatlar
 js/ui.js          — boshqaruv, HUD, saqlash, menyular
 js/game.js        — asosiy o‘yin sikli

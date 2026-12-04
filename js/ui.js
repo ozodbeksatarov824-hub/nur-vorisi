@@ -28,12 +28,22 @@
   window.addEventListener('keyup', e => { const k = KEYMAP[e.code]; if (k) Input.set(k, false); });
   window.addEventListener('blur', () => Input.reset());
 
-  /* ---------- Saqlash ---------- */
-  const KEY = 'nurVorisi.save.v1', OLD_KEY = 'qudratMerosi.save.v1'; // eski nomdagi saqlashlar ham ochiladi
+  /* ---------- Saqlash (v2: taraqqiyot + qahramon kuchi) ---------- */
+  const KEY = 'nurVorisi.save.v2', OLD = ['nurVorisi.save.v1', 'qudratMerosi.save.v1'];
   QM.Save = {
-    load() { try { const s = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem(OLD_KEY)); return s && s.lvl ? s : null; } catch (e) { return null; } },
-    save(stats) { try { localStorage.setItem(KEY, JSON.stringify(stats)); return true; } catch (e) { return false; } },
-    clear() { try { localStorage.removeItem(KEY); localStorage.removeItem(OLD_KEY); } catch (e) { /* */ } },
+    load() {
+      try {
+        const s = JSON.parse(localStorage.getItem(KEY));
+        if (s && s.v === 2 && s.st) return Object.assign({ stars: {}, seen: {}, unlocked: 1, cur: 1 }, s);
+        for (const k of OLD) { // eski saqlash: qahramon kuchi saqlanadi, zonalar boshidan
+          const o = JSON.parse(localStorage.getItem(k));
+          if (o && o.lvl) return { v: 2, st: Object.assign(QM.defaultStats(), o, { stage: undefined }), unlocked: 1, stars: {}, seen: {}, cur: 1 };
+        }
+      } catch (e) { /* */ }
+      return null;
+    },
+    save(prog) { try { localStorage.setItem(KEY, JSON.stringify(prog)); return true; } catch (e) { return false; } },
+    clear() { try { localStorage.removeItem(KEY); OLD.forEach(k => localStorage.removeItem(k)); } catch (e) { /* */ } },
   };
 
   /* ---------- Ekranni moslashtirish (16:9) ---------- */
@@ -95,7 +105,12 @@
     on('btnMenu', () => G.toMenu());
     on('btnRetry', () => G.retry());
     on('btnDeadMenu', () => G.toMenu());
-    on('btnNext', () => G.nextStage());
+    on('btnNext', () => G.nextZone());
+    on('btnShopMap', () => { UI.openMap(G); G.state = 'map'; });
+    on('btnMapBack', () => G.toMenu());
+    on('btnMapGo', () => { UI.hideAll(); G.enterZone(UI.mapSel || G.prog.unlocked); });
+    on('btnPauseMap', () => { UI.openMap(G); G.state = 'map'; G.hideHud(); });
+    on('storySkip', () => QM.Story.finish());
     on('btnWinMenu', () => G.toMenu());
     UI.el('pauseBtn').addEventListener('click', e => { e.preventDefault(); G.togglePause(); });
     UI.refreshSound();
@@ -107,33 +122,71 @@
   UI.refreshMenu = function () {
     const s = QM.Save.load(), b = UI.el('btnContinue');
     b.style.display = s ? '' : 'none';
-    if (s) b.textContent = `Davom ettirish — ${s.stage + 1}-bosqich, ${s.lvl}-daraja`;
+    if (s) b.textContent = `Davom ettirish — ${s.unlocked}-zona, ${s.st.lvl}-daraja`;
   };
 
-  /* ---------- Do'kon ---------- */
+  /* ---------- Xarita: 10 dunyo × 42 zona ---------- */
+  UI.openMap = function (G, wIdx) {
+    const pr = G.prog, maxW = Math.floor((pr.unlocked - 1) / QM.ZPW);
+    if (wIdx == null) wIdx = UI.mapW != null ? Math.min(UI.mapW, maxW) : maxW;
+    UI.mapW = wIdx;
+    const tabs = UI.el('mapWorlds'); tabs.innerHTML = '';
+    QM.WORLDS.forEach((w, i) => {
+      const b = document.createElement('button'); b.textContent = w.id; b.title = w.name;
+      b.className = (i === wIdx ? 'on ' : '') + (i > maxW ? 'lock' : ''); b.disabled = i > maxW;
+      b.addEventListener('click', () => { QM.Audio.play('select'); UI.openMap(G, i); });
+      tabs.appendChild(b);
+    });
+    const w = QM.WORLDS[wIdx];
+    UI.el('mapTitle').textContent = `${w.id}-dunyo: ${w.name}`;
+    const grid = UI.el('mapZones'); grid.innerHTML = '';
+    const z0 = wIdx * QM.ZPW + 1;
+    if (!UI.mapSel || UI.mapSel < z0 || UI.mapSel >= z0 + QM.ZPW) UI.mapSel = Math.min(pr.unlocked, z0 + QM.ZPW - 1);
+    for (let z = z0; z < z0 + QM.ZPW; z++) {
+      const info = QM.zoneInfo(z), b = document.createElement('button'), st = pr.stars[z] || 0;
+      const lock = z > pr.unlocked;
+      b.className = 'zone ' + info.kind + (lock ? ' lock' : '') + (z === UI.mapSel ? ' sel' : '');
+      b.disabled = lock;
+      b.innerHTML = `<b>${z}</b><i>${info.kind === 'boss' || info.kind === 'awaken' ? '☠' : info.kind === 'siege' ? '⚔' : ''}</i><s>${'★'.repeat(st)}${'☆'.repeat(lock ? 0 : 3 - st)}</s>`;
+      b.addEventListener('click', () => { QM.Audio.play('select'); UI.mapSel = z; UI.openMap(G, wIdx); });
+      grid.appendChild(b);
+    }
+    const info = QM.zoneInfo(UI.mapSel), boss = info.bossIdx >= 0 ? QM.BOSS_LIST[info.bossIdx].name : null;
+    const total = Object.values(pr.stars).reduce((a, b) => a + b, 0);
+    UI.el('mapInfo').innerHTML = `<b>${UI.mapSel}-zona: ${info.name}</b> — ${boss ? 'Boss: ' + boss : info.kind === 'siege' ? 'Qamal (3 to‘lqin)' : 'Oddiy zona'}${info.eye ? ' · 👁 Sehrgar ko‘zi' : ''}<br>Tavsiya etilgan daraja: ${info.rec} · Sening darajang: ${pr.st.lvl} · Qudrat: ${QM.fmt(pr.st.dmg)} · Yulduzlar: ${total}/${QM.TOTAL_ZONES * 3}<br>Bu dunyo yulduzlari: ★ ${QM.worldStars(pr, wIdx)}/126 (keyingi dunyo uchun ${QM.GATE_STARS} kerak) · ★ zonani tugatish, ★ 70% dushmanni yengish, ★ kam zarar olish`;
+    UI.el('btnMapGo').textContent = `${UI.mapSel}-zonaga kirish ▶`;
+    UI.show('scr-map');
+  };
+
+  /* ---------- Do'kon (narx har xariddan keyin oshadi) ---------- */
   const SHOP = [
-    { id: 'potion', name: 'Jon ichimligi', desc: '+1 ichimlik (45% jon tiklaydi)', price: 40, buy: s => s.potions++ },
-    { id: 'hp', name: 'Temir yurak', desc: 'Maksimal jon +20', price: 80, buy: s => (s.maxHp += 20) },
-    { id: 'dmg', name: 'O‘tkir tig‘', desc: 'Zarba kuchi +4', price: 90, buy: s => (s.dmg += 4) },
-    { id: 'en', name: 'Nur bulog‘i', desc: 'Maksimal energiya +15', price: 70, buy: s => (s.maxEn += 15) },
+    { id: 'potion', name: 'Jon ichimligi', desc: s => `+1 ichimlik (${s.potions}/9)`, price: 40, grow: 1.04, ok: s => s.potions < 9, buy: s => s.potions++ },
+    { id: 'hp', name: 'Temir yurak', desc: s => `Maksimal jon +${20 + s.lvl * 2}`, price: 80, grow: 1.12, buy: s => (s.maxHp += 20 + s.lvl * 2) },
+    { id: 'dmg', name: 'O‘tkir tig‘', desc: () => 'Qudrat +3', price: 90, grow: 1.12, buy: s => (s.dmg += 3) },
+    { id: 'en', name: 'Nur bulog‘i', desc: () => 'Maksimal energiya +15', price: 70, grow: 1.12, buy: s => (s.maxEn += 15) },
+    { id: 'def', name: 'Nur zirhi', desc: s => `Zarar −2% (hozir ${Math.round((s.def || 0) * 100)}%/30%)`, price: 150, grow: 1.18, ok: s => (s.def || 0) < 0.3, buy: s => (s.def = Math.round(((s.def || 0) + 0.02) * 100) / 100) },
   ];
-  UI.openShop = function (G, stats, title) {
+  const priceOf = (it, s) => Math.round(it.price * Math.pow(it.grow, (s.buys && s.buys[it.id]) || 0));
+  UI.openShop = function (G, stats, title, stars) {
     UI.el('shopTitle').textContent = title;
+    UI.el('shopStars').textContent = stars ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '';
     const box = UI.el('shopItems');
+    stats.buys = stats.buys || {};
     const render = () => {
-      UI.el('shopGold').textContent = stats.gold;
+      UI.el('shopGold').textContent = QM.fmt(stats.gold);
       box.innerHTML = '';
       SHOP.forEach(it => {
-        const b = document.createElement('button');
-        b.className = 'shop-item'; b.disabled = stats.gold < it.price;
-        b.innerHTML = `<b>${it.name}</b><span>${it.desc}</span><i>${it.price} oltin</i>`;
+        const b = document.createElement('button'), pr = priceOf(it, stats), ok = !it.ok || it.ok(stats);
+        b.className = 'shop-item'; b.disabled = stats.gold < pr || !ok;
+        b.innerHTML = `<b>${it.name}</b><span>${it.desc(stats)}</span><i>${ok ? QM.fmt(pr) + ' oltin' : 'To‘liq'}</i>`;
         b.addEventListener('click', () => {
-          if (stats.gold < it.price) return;
-          stats.gold -= it.price; it.buy(stats); QM.Audio.play('coin'); QM.Save.save(stats); render();
+          if (stats.gold < pr || !ok) return;
+          stats.gold -= pr; it.buy(stats); stats.buys[it.id] = (stats.buys[it.id] || 0) + 1;
+          QM.Audio.play('coin'); G.saveProg(); render();
         });
         box.appendChild(b);
       });
-      UI.el('shopStats').textContent = `Daraja ${stats.lvl} · Jon ${stats.maxHp} · Kuch ${stats.dmg} · Energiya ${stats.maxEn} · Ichimlik ${stats.potions}`;
+      UI.el('shopStats').textContent = `Daraja ${stats.lvl} · Qudrat ${QM.fmt(stats.dmg)} · Jon ${stats.maxHp} · Energiya ${stats.maxEn} · Ichimlik ${stats.potions}`;
     };
     render(); UI.show('scr-shop');
   };
@@ -184,21 +237,26 @@
       ctx.fillText(`XP ${st.xp}/${QM.xpNeed(st.lvl)}`, 82, 75);
       // Oltin va ichimlik
       ctx.fillStyle = '#ffd36b'; ctx.beginPath(); ctx.arc(188, 75, 5, 0, TAU); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.fillText(st.gold, 197, 76);
+      ctx.fillStyle = '#fff'; ctx.fillText(QM.fmt(st.gold), 197, 76);
       ctx.fillStyle = '#ff5a6a'; QM.rr(ctx, 243, 69, 9, 12, 3); ctx.fill(); ctx.fillStyle = '#ddd'; ctx.fillRect(245, 66, 5, 3);
       ctx.fillStyle = '#fff'; ctx.fillText('×' + st.potions, 256, 76);
 
-      // Bosqich nomi
+      // Zona nomi va Qudrat
+      const rx = W - (QM.isTouch ? 64 : 16), info = G.lv.info;
       ctx.textAlign = 'right'; ctx.font = 'bold 15px Georgia, serif'; ctx.fillStyle = '#f4e6c4';
-      ctx.fillText(`${G.lv.def.id}-bosqich: ${G.lv.def.name}`, W - (QM.isTouch ? 64 : 16), 26);
+      ctx.fillText(`${info.z}/${QM.TOTAL_ZONES}-zona: ${info.name}`, rx, 26);
       ctx.font = '12px sans-serif'; ctx.fillStyle = 'rgba(244,230,196,0.7)';
-      ctx.fillText(`Dushmanlar: ${G.kills}`, W - (QM.isTouch ? 64 : 16), 44);
+      ctx.fillText(`${info.world.name} · Dushmanlar: ${G.kills}`, rx, 44);
+      const aw = p.awaken > 0;
+      ctx.font = `bold ${aw ? 20 : 14}px Georgia, serif`; ctx.fillStyle = aw ? '#fff3c0' : '#ffd36b';
+      if (aw) { ctx.shadowColor = '#ffb43a'; ctx.shadowBlur = 16; }
+      ctx.fillText(`⚡ Qudrat: ${QM.fmt(p.power)}`, rx, aw ? 68 : 62); ctx.shadowBlur = 0;
 
       // Boss jon chizig'i
       if (G.boss && !G.boss.dead && G.boss.state !== 'intro') {
         const b = G.boss, bw = 440, bx = W / 2 - bw / 2 + 40, by = 58;
         ctx.textAlign = 'center'; ctx.font = 'bold 16px Georgia, serif'; ctx.fillStyle = '#ffb3a0';
-        ctx.fillText(b.d.name, W / 2, by - 10);
+        ctx.fillText(b.d.name + (b.B.final ? ` (${b.form + 1}/3)` : ''), W / 2, by - 10);
         ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(bx - 2, by - 2, bw + 4, 16);
         ctx.fillStyle = '#fff3'; ctx.fillRect(bx, by, bw * b.shownHp / b.maxHp, 12);
         const gg = ctx.createLinearGradient(0, by, 0, by + 12); gg.addColorStop(0, b.phase === 2 ? '#ff5a3a' : '#c84aff'); gg.addColorStop(1, '#5a0a2a');

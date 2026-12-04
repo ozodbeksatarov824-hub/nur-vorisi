@@ -73,3 +73,29 @@ h2.red { color: #ff6a6a; text-shadow: 0 0 calc(var(--u) * 12) rgba(255, 60, 60, 
 
 /* Kirish animatsiyasi oynasi */
 #introFrame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; z-index: 50; background: #000; }
+
+/* ---------- Xarita ---------- */
+.btns.row { flex-direction: row; justify-content: center; }
+.btns.row button { flex: 1; }
+.stars { font-size: calc(var(--u) * 30); color: #ffd36b; letter-spacing: calc(var(--u) * 6); text-shadow: 0 0 calc(var(--u) * 10) rgba(255, 200, 80, 0.7); }
+#scr-map { justify-content: flex-start; gap: calc(var(--u) * 8); padding-top: calc(var(--u) * 14); }
+#scr-map h2 { font-size: calc(var(--u) * 26); }
+.worlds { display: flex; gap: calc(var(--u) * 6); }
+.worlds button { font: inherit; font-weight: bold; font-size: calc(var(--u) * 15); width: calc(var(--u) * 40); height: calc(var(--u) * 34); color: #f3e6c4; cursor: pointer;
+  background: rgba(30, 22, 46, 0.85); border: 1px solid rgba(255, 211, 107, 0.35); border-radius: calc(var(--u) * 8); }
+.worlds button.on { background: linear-gradient(#d9a540, #8a5a14); color: #1a0e02; border-color: #ffe7a8; }
+.worlds button.lock { opacity: 0.3; cursor: not-allowed; }
+.zones { display: grid; grid-template-columns: repeat(14, 1fr); gap: calc(var(--u) * 5); width: calc(var(--u) * 900); }
+.zone { font: inherit; position: relative; height: calc(var(--u) * 52); cursor: pointer; color: #f3e6c4; padding: 0;
+  background: rgba(30, 22, 46, 0.85); border: 1px solid rgba(255, 211, 107, 0.3); border-radius: calc(var(--u) * 8);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }
+.zone b { font-size: calc(var(--u) * 15); }
+.zone i { font-style: normal; position: absolute; top: calc(var(--u) * 1); right: calc(var(--u) * 3); font-size: calc(var(--u) * 11); color: #ff8a6a; }
+.zone s { text-decoration: none; font-size: calc(var(--u) * 10); color: #ffd36b; letter-spacing: -1px; }
+.zone.boss, .zone.awaken { background: rgba(70, 16, 30, 0.9); border-color: rgba(255, 110, 90, 0.6); }
+.zone.siege { background: rgba(50, 30, 20, 0.9); }
+.zone.sel { outline: 2px solid #ffd36b; box-shadow: 0 0 calc(var(--u) * 10) rgba(255, 211, 107, 0.6); }
+.zone.lock { opacity: 0.25; cursor: not-allowed; }
+#mapInfo { min-height: calc(var(--u) * 40); line-height: 1.5; }
+#storySkip { top: auto; bottom: calc(var(--u) * 14); right: calc(var(--u) * 14); z-index: 40; font-size: calc(var(--u) * 13); }
+.note.red { color: #ff9a8a; }

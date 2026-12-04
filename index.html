@@ -34,7 +34,7 @@
     <!-- Bosh menyu -->
     <div id="scr-menu" class="screen menu-bg">
       <h1>NUR VORISI</h1>
-      <p class="tag">Otasining qudratini meros qilib olgan bolaning qasos dostoni</p>
+      <p class="tag">Qudrat sohibining o‘g‘li. 10 dunyo, 420 zona, 42 boss — va otasini qidirayotgan vorisi</p>
       <div class="btns">
         <button id="btnNew" class="primary">Yangi o‘yin</button>
         <button id="btnContinue">Davom ettirish</button>
@@ -55,10 +55,11 @@
         <tr><td>K yoki C</td><td>Nur o‘qi — maxsus kuch</td></tr>
         <tr><td>L yoki Shift</td><td>Chaqmoq siljish (2-daraja)</td></tr>
         <tr><td>I yoki V</td><td>Qudrat portlashi (5-daraja)</td></tr>
+        <tr><td>Enter / J</td><td>Syujet sahnasida davom etish</td></tr>
         <tr><td>H yoki E</td><td>Jon ichimligi</td></tr>
         <tr><td>Esc / P</td><td>Pauza</td></tr>
       </table>
-      <p class="note">Telefonda — ekrandagi tugmalar. Maslahat: qilich bilan dushman o‘qlarini qaytarish mumkin!</p>
+      <p class="note">Telefonda — ekrandagi tugmalar. Qilich bilan dushman o‘qlarini qaytarish mumkin. Qalqonli askarni orqasidan yoki 3-zarba bilan ur. Sehrgar ko‘zining yashil nuridan qoch!</p>
       <div class="btns"><button id="btnHelpBack" class="primary">Orqaga</button></div>
     </div>
 
@@ -68,7 +69,8 @@
       <div class="btns">
         <button id="btnResume" class="primary">Davom etish</button>
         <button id="btnSave">Saqlash</button>
-        <button id="btnRestart">Bosqichni qayta boshlash</button>
+        <button id="btnRestart">Zonani qayta boshlash</button>
+        <button id="btnPauseMap">Xarita</button>
         <button id="btnPauseSound">Ovoz</button>
         <button id="btnMenu">Bosh menyu</button>
       </div>
@@ -77,12 +79,25 @@
 
     <!-- Do'kon (bosqichlar orasida) -->
     <div id="scr-shop" class="screen">
-      <h2 id="shopTitle">Bosqich yakunlandi!</h2>
+      <h2 id="shopTitle">Zona yakunlandi!</h2>
+      <p id="shopStars" class="stars"></p>
       <p class="note">Oltin: <b id="shopGold">0</b> — kuchingni oshir</p>
       <div id="shopItems" class="shop"></div>
       <p id="shopStats" class="note"></p>
-      <div class="btns"><button id="btnNext" class="primary">Keyingi bosqich ▶</button></div>
+      <p id="shopGate" class="note red"></p>
+      <div class="btns row"><button id="btnShopMap">Xarita</button><button id="btnNext" class="primary">Keyingi zona ▶</button></div>
     </div>
+
+    <!-- Xarita -->
+    <div id="scr-map" class="screen">
+      <h2 id="mapTitle">Xarita</h2>
+      <div id="mapWorlds" class="worlds"></div>
+      <div id="mapZones" class="zones"></div>
+      <p id="mapInfo" class="note"></p>
+      <div class="btns row"><button id="btnMapBack">Bosh menyu</button><button id="btnMapGo" class="primary">Kirish ▶</button></div>
+    </div>
+
+    <button id="storySkip" class="hud-btn hidden">O‘tkazib yuborish ▶▶</button>
 
     <!-- Mag'lubiyat -->
     <div id="scr-dead" class="screen">
@@ -96,9 +111,9 @@
 
     <!-- G'alaba -->
     <div id="scr-win" class="screen menu-bg">
-      <h1>QASOS OLINDI</h1>
-      <p class="story">Zulmat lordi yengildi. Otasining qudrati endi o‘g‘lining qalbida porlaydi.<br>
-        Nur dunyosi yana uyg‘ondi — va Nur vorisi otasining taxtiga qaytdi.</p>
+      <h1>NUR G‘ALABASI</h1>
+      <p class="story">Zulmat sehrgari yo‘q bo‘ldi. Qudrat sohibi ozod, Zulmat lordi esa sehrdan xalos.<br>
+        Nur dunyosi yana uyg‘ondi — Nur vorisi otasini qutqardi.</p>
       <p id="winStats" class="note"></p>
       <div class="btns"><button id="btnWinMenu" class="primary">Bosh menyu</button></div>
     </div>
@@ -109,10 +124,13 @@
   <!-- Skriptlar tartibi muhim -->
   <script src="js/audio.js"></script>
   <script src="js/art.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/beasts.js"></script>
   <script src="js/levels.js"></script>
   <script src="js/enemies.js"></script>
   <script src="js/player.js"></script>
   <script src="js/ui.js"></script>
+  <script src="js/story.js"></script>
   <script src="js/game.js"></script>
 </body>
 </html>
