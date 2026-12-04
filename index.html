@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#05030c">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Qudrat merosi</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="stage">
+    <canvas id="c" width="960" height="540"></canvas>
+
+    <button id="skipBtn" class="hud-btn hidden">O‘tkazib yuborish ⏭</button>
+    <button id="pauseBtn" class="hud-btn hidden" aria-label="Pauza">❚❚</button>
+
+    <!-- Telefon uchun ekran tugmalari -->
+    <div id="touch">
+      <div class="tp-left">
+        <button data-k="left">◀</button>
+        <button data-k="right">▶</button>
+      </div>
+      <div class="tp-right">
+        <button data-k="potion" class="sm">♥<small>2</small></button>
+        <button data-k="blast" class="sm">✸</button>
+        <button data-k="dash" class="sm">»</button>
+        <button data-k="special">✦</button>
+        <button data-k="attack" class="big">⚔</button>
+        <button data-k="jump">▲</button>
+      </div>
+    </div>
+
+    <!-- Bosh menyu -->
+    <div id="scr-menu" class="screen menu-bg">
+      <h1>QUDRAT MEROSI</h1>
+      <p class="tag">Otasining qudratini meros qilib olgan bolaning qasos dostoni</p>
+      <div class="btns">
+        <button id="btnNew" class="primary">Yangi o‘yin</button>
+        <button id="btnContinue">Davom ettirish</button>
+        <button id="btnIntro">Introni ko‘rish</button>
+        <button id="btnHelp">Boshqaruv</button>
+        <button id="btnSound">Ovoz</button>
+      </div>
+    </div>
+
+    <!-- Boshqaruv -->
+    <div id="scr-help" class="screen">
+      <h2>Boshqaruv</h2>
+      <table class="keys">
+        <tr><td>A / D yoki ← →</td><td>Yurish</td></tr>
+        <tr><td>W / ↑ / Probel</td><td>Sakrash (3-darajadan — ikki karra)</td></tr>
+        <tr><td>S + sakrash</td><td>Platformadan pastga tushish</td></tr>
+        <tr><td>J yoki X</td><td>Qilich zarbasi (3 zarbali kombo)</td></tr>
+        <tr><td>K yoki C</td><td>Nur o‘qi — maxsus kuch</td></tr>
+        <tr><td>L yoki Shift</td><td>Chaqmoq siljish (2-daraja)</td></tr>
+        <tr><td>I yoki V</td><td>Qudrat portlashi (5-daraja)</td></tr>
+        <tr><td>H yoki E</td><td>Jon ichimligi</td></tr>
+        <tr><td>Esc / P</td><td>Pauza</td></tr>
+      </table>
+      <p class="note">Telefonda — ekrandagi tugmalar. Maslahat: qilich bilan dushman o‘qlarini qaytarish mumkin!</p>
+      <div class="btns"><button id="btnHelpBack" class="primary">Orqaga</button></div>
+    </div>
+
+    <!-- Pauza -->
+    <div id="scr-pause" class="screen">
+      <h2>Pauza</h2>
+      <div class="btns">
+        <button id="btnResume" class="primary">Davom etish</button>
+        <button id="btnSave">Saqlash</button>
+        <button id="btnRestart">Bosqichni qayta boshlash</button>
+        <button id="btnPauseSound">Ovoz</button>
+        <button id="btnMenu">Bosh menyu</button>
+      </div>
+      <p id="saveMsg" class="note"></p>
+    </div>
+
+    <!-- Do'kon (bosqichlar orasida) -->
+    <div id="scr-shop" class="screen">
+      <h2 id="shopTitle">Bosqich yakunlandi!</h2>
+      <p class="note">Oltin: <b id="shopGold">0</b> — kuchingni oshir</p>
+      <div id="shopItems" class="shop"></div>
+      <p id="shopStats" class="note"></p>
+      <div class="btns"><button id="btnNext" class="primary">Keyingi bosqich ▶</button></div>
+    </div>
+
+    <!-- Mag'lubiyat -->
+    <div id="scr-dead" class="screen">
+      <h2 class="red">Sen yiqilding...</h2>
+      <p class="note">Ammo meros so‘nmaydi. Yana urinib ko‘r!</p>
+      <div class="btns">
+        <button id="btnRetry" class="primary">Qayta urinish</button>
+        <button id="btnDeadMenu">Bosh menyu</button>
+      </div>
+    </div>
+
+    <!-- G'alaba -->
+    <div id="scr-win" class="screen menu-bg">
+      <h1>QASOS OLINDI</h1>
+      <p class="story">Zulmat lordi yengildi. Otasining qudrati endi o‘g‘lining qalbida porlaydi.<br>
+        Nur dunyosi yana uyg‘ondi — va Qudrat merosi o‘z sohibini topdi.</p>
+      <p id="winStats" class="note"></p>
+      <div class="btns"><button id="btnWinMenu" class="primary">Bosh menyu</button></div>
+    </div>
+
+    <div id="rotate">📱↻<br>Telefonni gorizontal holatga burang</div>
+  </div>
+
+  <!-- Skriptlar tartibi muhim -->
+  <script src="js/audio.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/enemies.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/intro.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+/* Qudrat merosi — uslublar. --u: 960px kenglikka nisbatan 1 birlik */
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { width: 100%; height: 100%; background: #000; overflow: hidden; touch-action: none;
+  user-select: none; -webkit-user-select: none; font-family: "Trebuchet MS", "Segoe UI", sans-serif; color: #f3e6c4; }
+body { display: flex; align-items: center; justify-content: center; }
+#stage { position: relative; width: 960px; height: 540px; --u: 1px; overflow: hidden; background: #000; }
+#c { display: block; width: 100%; height: 100%; }
+.hidden { display: none !important; }
+
+/* ---------- Ekran ustidagi tugmalar ---------- */
+.hud-btn { position: absolute; z-index: 20; top: calc(var(--u) * 14); right: calc(var(--u) * 14);
+  background: rgba(10, 8, 18, 0.6); color: #f3e6c4; border: 1px solid rgba(255, 211, 107, 0.5);
+  border-radius: calc(var(--u) * 8); font-size: calc(var(--u) * 15); padding: calc(var(--u) * 8) calc(var(--u) * 14); cursor: pointer; }
+.hud-btn:hover { background: rgba(60, 40, 10, 0.8); }
+#skipBtn { top: auto; bottom: calc(var(--u) * 72); }
+#pauseBtn { right: calc(var(--u) * 10); top: calc(var(--u) * 50); padding: calc(var(--u) * 6) calc(var(--u) * 12); }
+
+/* ---------- Menyular ---------- */
+.screen { position: absolute; inset: 0; z-index: 30; display: none; flex-direction: column; align-items: center; justify-content: center;
+  gap: calc(var(--u) * 12); background: rgba(4, 2, 10, 0.72); backdrop-filter: blur(2px); text-align: center; padding: calc(var(--u) * 20); }
+.screen.show { display: flex; animation: fade 0.35s ease; }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+.menu-bg { background: radial-gradient(ellipse at 70% 60%, rgba(40, 20, 60, 0.15), rgba(0, 0, 0, 0.55)), url("../assets/battle.jpg") center / cover no-repeat; background-blend-mode: normal; }
+#scr-menu { background-color: transparent; }
+h1 { font-family: Georgia, "Times New Roman", serif; font-size: calc(var(--u) * 64); letter-spacing: calc(var(--u) * 4);
+  background: linear-gradient(#fff6d0, #ffd36b 50%, #a8701e); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 calc(var(--u) * 14) rgba(255, 190, 80, 0.6)); }
+h2 { font-family: Georgia, serif; font-size: calc(var(--u) * 36); color: #ffd36b; text-shadow: 0 0 calc(var(--u) * 12) rgba(255, 190, 80, 0.5); }
+h2.red { color: #ff6a6a; text-shadow: 0 0 calc(var(--u) * 12) rgba(255, 60, 60, 0.6); }
+.tag, .story { font-family: Georgia, serif; font-style: italic; font-size: calc(var(--u) * 17); color: #e8dcc0; max-width: calc(var(--u) * 640); line-height: 1.5; }
+.note { font-size: calc(var(--u) * 14); color: #d8ccb0; max-width: calc(var(--u) * 640); }
+.btns { display: flex; flex-direction: column; gap: calc(var(--u) * 9); margin-top: calc(var(--u) * 8); min-width: calc(var(--u) * 300); }
+.btns button, .shop-item { font: inherit; font-size: calc(var(--u) * 17); color: #f3e6c4; cursor: pointer;
+  background: linear-gradient(rgba(40, 30, 60, 0.85), rgba(20, 14, 32, 0.9)); border: 1px solid rgba(255, 211, 107, 0.4);
+  border-radius: calc(var(--u) * 10); padding: calc(var(--u) * 10) calc(var(--u) * 22); transition: transform 0.1s, border-color 0.2s, box-shadow 0.2s; }
+.btns button:hover, .shop-item:hover:not(:disabled) { border-color: #ffd36b; box-shadow: 0 0 calc(var(--u) * 14) rgba(255, 211, 107, 0.35); transform: translateY(-1px); }
+.btns button.primary { background: linear-gradient(#d9a540, #8a5a14); color: #1a0e02; font-weight: bold; border-color: #ffe7a8; }
+.keys { border-collapse: collapse; font-size: calc(var(--u) * 15); }
+.keys td { padding: calc(var(--u) * 5) calc(var(--u) * 16); border-bottom: 1px solid rgba(255, 211, 107, 0.15); text-align: left; }
+.keys td:first-child { color: #ffd36b; font-weight: bold; text-align: right; }
+
+/* ---------- Do'kon ---------- */
+.shop { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 10); width: calc(var(--u) * 560); }
+.shop-item { display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--u) * 3); text-align: left; padding: calc(var(--u) * 10) calc(var(--u) * 14); }
+.shop-item b { color: #ffd36b; }
+.shop-item span { font-size: calc(var(--u) * 13); color: #d8ccb0; }
+.shop-item i { font-style: normal; font-size: calc(var(--u) * 13); color: #ffe48a; }
+.shop-item:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ---------- Sensor tugmalar ---------- */
+#touch { position: absolute; inset: 0; z-index: 10; pointer-events: none; display: none; }
+#touch.on.play { display: block; }
+#touch button { pointer-events: auto; position: relative; width: calc(var(--u) * 74); height: calc(var(--u) * 74); border-radius: 50%;
+  background: rgba(20, 16, 34, 0.45); border: 2px solid rgba(255, 211, 107, 0.45); color: #ffe7a8; font-size: calc(var(--u) * 28);
+  display: flex; align-items: center; justify-content: center; touch-action: none; }
+#touch button.press { background: rgba(255, 211, 107, 0.45); transform: scale(0.94); }
+#touch button.big { width: calc(var(--u) * 92); height: calc(var(--u) * 92); font-size: calc(var(--u) * 36); }
+#touch button.sm { width: calc(var(--u) * 58); height: calc(var(--u) * 58); font-size: calc(var(--u) * 22); }
+#touch button.locked { opacity: 0.25; }
+#touch button.cd { opacity: 0.55; }
+#touch small { position: absolute; right: 2px; bottom: 0; font-size: calc(var(--u) * 13); color: #fff; }
+.tp-left { position: absolute; left: calc(var(--u) * 22); bottom: calc(var(--u) * 22); display: flex; gap: calc(var(--u) * 14); }
+.tp-right { position: absolute; right: calc(var(--u) * 18); bottom: calc(var(--u) * 16); width: calc(var(--u) * 290); height: calc(var(--u) * 200); }
+.tp-right [data-k="jump"] { position: absolute !important; right: 0; bottom: calc(var(--u) * 6); }
+.tp-right [data-k="attack"] { position: absolute !important; right: calc(var(--u) * 86); bottom: calc(var(--u) * 0); }
+.tp-right [data-k="special"] { position: absolute !important; right: calc(var(--u) * 10); bottom: calc(var(--u) * 92); }
+.tp-right [data-k="dash"] { position: absolute !important; right: calc(var(--u) * 100); bottom: calc(var(--u) * 104); }
+.tp-right [data-k="blast"] { position: absolute !important; right: calc(var(--u) * 186); bottom: calc(var(--u) * 60); }
+.tp-right [data-k="potion"] { position: absolute !important; right: calc(var(--u) * 210); bottom: calc(var(--u) * 140); }
+
+#rotate { position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; text-align: center;
+  background: #05030c; font-size: 22px; line-height: 1.6; color: #ffd36b; }
+#rotate.show { display: flex; }
