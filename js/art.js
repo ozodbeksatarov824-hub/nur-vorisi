@@ -1,6 +1,6 @@
 'use strict';
 /* =========================================================
-   Qudrat merosi — Umumiy grafika: yordamchi funksiyalar,
+   Nur vorisi — Umumiy grafika: yordamchi funksiyalar,
    qahramon figurasi, zarrachalar, portal, chaqmoq, tog'lar.
    Intro va o'yin ikkalasi shu fayldan foydalanadi.
    ========================================================= */

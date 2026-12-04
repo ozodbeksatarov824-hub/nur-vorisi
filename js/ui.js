@@ -1,6 +1,6 @@
 'use strict';
 /* =========================================================
-   Qudrat merosi — Interfeys: boshqaruv (klaviatura + sensor),
+   Nur vorisi — Interfeys: boshqaruv (klaviatura + sensor),
    saqlash (localStorage), HUD paneli, menyular, ekran o'lchami.
    ========================================================= */
 (function (QM) {
@@ -29,11 +29,11 @@
   window.addEventListener('blur', () => Input.reset());
 
   /* ---------- Saqlash ---------- */
-  const KEY = 'qudratMerosi.save.v1';
+  const KEY = 'nurVorisi.save.v1', OLD_KEY = 'qudratMerosi.save.v1'; // eski nomdagi saqlashlar ham ochiladi
   QM.Save = {
-    load() { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.lvl ? s : null; } catch (e) { return null; } },
+    load() { try { const s = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem(OLD_KEY)); return s && s.lvl ? s : null; } catch (e) { return null; } },
     save(stats) { try { localStorage.setItem(KEY, JSON.stringify(stats)); return true; } catch (e) { return false; } },
-    clear() { try { localStorage.removeItem(KEY); } catch (e) { /* */ } },
+    clear() { try { localStorage.removeItem(KEY); localStorage.removeItem(OLD_KEY); } catch (e) { /* */ } },
   };
 
   /* ---------- Ekranni moslashtirish (16:9) ---------- */

@@ -1,6 +1,6 @@
 'use strict';
 /* =========================================================
-   Qudrat merosi — Bosqichlar: ma'lumotlar, generatsiya,
+   Nur vorisi — Bosqichlar: ma'lumotlar, generatsiya,
    fizika (to'qnashuv) va bosqich fonini chizish.
    ========================================================= */
 (function (QM) {

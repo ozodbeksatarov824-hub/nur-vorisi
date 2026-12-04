@@ -1,6 +1,6 @@
 'use strict';
 /* =========================================================
-   Qudrat merosi — O'yinchi (Qudrat sohibining o'g'li)
+   Nur vorisi — O'yinchi (Qudrat sohibining o'g'li)
    ========================================================= */
 (function (QM) {
   const A = QM.Audio;

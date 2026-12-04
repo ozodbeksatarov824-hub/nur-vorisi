@@ -1,6 +1,6 @@
 'use strict';
 /* =========================================================
-   Qudrat merosi — Ovoz tizimi (Web Audio API)
+   Nur vorisi — Ovoz tizimi (Web Audio API)
    Barcha ovozlar fayl ishlatmasdan, sintez orqali yaratiladi.
    ========================================================= */
 window.QM = window.QM || {};

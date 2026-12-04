@@ -1,6 +1,6 @@
-# ⚔️ Qudrat merosi
+# ⚔️ Nur vorisi
 
-**Qudrat merosi** — brauzerda ishlaydigan 2D action-RPG / platformer o‘yin (HTML5 Canvas + JavaScript).
+**Nur vorisi** — brauzerda ishlaydigan 2D action-RPG / platformer o‘yin (HTML5 Canvas + JavaScript).
 Hech qanday server yoki o‘rnatish kerak emas: `index.html` faylini ochsangiz bo‘ldi.
 
 ## 📜 Syujet

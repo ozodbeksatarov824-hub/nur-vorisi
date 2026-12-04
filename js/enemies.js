@@ -1,6 +1,6 @@
 'use strict';
 /* =========================================================
-   Qudrat merosi — Dushmanlar va bosslar
+   Nur vorisi — Dushmanlar va bosslar
    ========================================================= */
 (function (QM) {
   const TAU = Math.PI * 2, A = QM.Audio;

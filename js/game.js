@@ -1,6 +1,6 @@
 'use strict';
 /* =========================================================
-   Qudrat merosi — Asosiy o'yin sikli va holatlar boshqaruvi
+   Nur vorisi — Asosiy o'yin sikli va holatlar boshqaruvi
    Holatlar: menu → intro → play ⇄ pause → shop / dead / win
    ========================================================= */
 (function (QM) {
