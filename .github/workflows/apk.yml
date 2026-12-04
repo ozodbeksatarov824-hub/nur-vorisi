@@ -1,0 +1,64 @@
+name: APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: O'yin fayllarini ilovaga ko'chirish
+        run: |
+          mkdir -p android/app/src/main/assets/www
+          cp -r index.html css js assets intro android/app/src/main/assets/www/
+          mkdir -p android/app/src/main/res/drawable-nodpi
+          command -v convert || { sudo apt-get update && sudo apt-get install -y imagemagick; }
+          convert assets/battle.jpg -resize '192x192^' -gravity center -extent 192x192 android/app/src/main/res/drawable-nodpi/icon.png
+
+      - name: Imzo kaliti
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/nurvorisi.p12"
+            echo "KEYSTORE_FILE=$RUNNER_TEMP/nurvorisi.p12" >> "$GITHUB_ENV"
+          else
+            echo "::warning::KEYSTORE_B64 secret yo'q - vaqtinchalik debug kalit ishlatiladi"
+          fi
+
+      - name: APK yig'ish
+        working-directory: android
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: 1.${{ github.run_number }}
+        run: gradle assembleRelease --no-daemon
+
+      - name: Release'ga yuklash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk NurVorisi.apk
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest NurVorisi.apk --title "Nur vorisi (APK) v1.${{ github.run_number }}" --notes "Android uchun o'rnatiladigan APK. Telefonda yuklab oling va o'rnating."
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NurVorisi-apk
+          path: NurVorisi.apk

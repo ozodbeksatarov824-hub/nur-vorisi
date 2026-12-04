@@ -1,0 +1,7 @@
+android/.gradle/
+android/app/build/
+android/build/
+android/app/src/main/assets/www/
+android/app/src/main/res/drawable-nodpi/
+*.p12
+*.jks
